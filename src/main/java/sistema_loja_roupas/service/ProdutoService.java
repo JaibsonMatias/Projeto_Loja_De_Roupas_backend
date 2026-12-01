@@ -28,15 +28,23 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.beans.factory.annotation.Value;
 
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.UUID;
+import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 
 @Service
 public class ProdutoService {
+    private static final long MAX_IMAGE_PIXELS = 25_000_000L;
+
+    @Value("${app.upload-dir:uploads}")
+    private String uploadDir;
+
     private final ItemVendaRepository itemVendaRepository;
     private final ProdutoRepository produtoRepository;
     private final CategoriaRepository categoriaRepository;
@@ -393,16 +401,26 @@ public class ProdutoService {
         }
 
         try {
-            if (ImageIO.read(arquivo.getInputStream()) == null) {
+            BufferedImage imagem;
+            try (var input = arquivo.getInputStream()) {
+                imagem = ImageIO.read(input);
+            }
+            if (imagem == null) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
                         "O arquivo enviado não é uma imagem válida."
                 );
             }
 
-            Path pasta = Path.of("uploads")
-                    .toAbsolutePath()
-                    .normalize();
+            long pixels = (long) imagem.getWidth() * imagem.getHeight();
+            if (pixels > MAX_IMAGE_PIXELS) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "A imagem possui dimensões acima do limite permitido."
+                );
+            }
+
+            Path pasta = pastaUploads();
 
             Files.createDirectories(pasta);
 
@@ -410,7 +428,9 @@ public class ProdutoService {
 
             Path destino = pasta.resolve(nomeArquivo).normalize();
 
-            Files.copy(arquivo.getInputStream(), destino);
+            try (var input = arquivo.getInputStream()) {
+                Files.copy(input, destino, StandardCopyOption.REPLACE_EXISTING);
+            }
 
             String imagemAnterior = produto.getImagemUrl();
 
@@ -421,9 +441,7 @@ public class ProdutoService {
 // Remove a imagem anterior somente depois de salvar a nova.
             if (imagemAnterior != null && !imagemAnterior.isBlank()) {
                 try {
-                    Path pastaUploads = Path.of("uploads")
-                            .toAbsolutePath()
-                            .normalize();
+                    Path pastaUploads = pastaUploads();
 
                     String nomeAnterior = Path.of(imagemAnterior).getFileName().toString();
 
@@ -466,9 +484,7 @@ public class ProdutoService {
         Produto produtoSalvo = produtoRepository.save(produto);
 
         try {
-            Path pastaUploads = Path.of("uploads")
-                    .toAbsolutePath()
-                    .normalize();
+            Path pastaUploads = pastaUploads();
 
             String nomeArquivo = Path.of(imagemAtual)
                     .getFileName()
@@ -487,5 +503,7 @@ public class ProdutoService {
         return produtoSalvo;
     }
 
-
+    private Path pastaUploads() {
+        return Path.of(uploadDir).toAbsolutePath().normalize();
+    }
 }
