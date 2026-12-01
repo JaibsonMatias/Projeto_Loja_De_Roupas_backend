@@ -35,7 +35,7 @@ API REST para gerenciamento de produtos, categorias, marcas, clientes, fornecedo
 
 ```bash
 cp .env.example .env
-# edite DB_USERNAME e DB_PASSWORD
+# edite banco, usuário administrativo e segredo JWT
 mvn spring-boot:run
 ```
 
@@ -47,6 +47,7 @@ As variáveis `CORS_ALLOWED_ORIGINS`, `UPLOAD_DIR`, `MAX_FILE_SIZE` e `MAX_REQUE
 
 ## Principais endpoints
 
+- `POST /auth/login` — autentica o administrador e retorna um JWT;
 - `/categorias`
 - `/marcas`
 - `/clientes`
@@ -71,16 +72,15 @@ mvn verify
 
 O workflow de qualidade executa a validação automaticamente em pushes e pull requests para `main`.
 
-## Segurança
+## Autenticação e segurança
 
-- Nunca publique `.env`, senhas, tokens ou credenciais do banco;
-- use `.env.example` apenas com valores fictícios;
-- restrinja as origens CORS ao domínio real do frontend em produção;
-- desative `spring.jpa.show-sql` em produção;
-- valide tipo, conteúdo, dimensões e tamanho de arquivos enviados para `uploads/`;
-- adicione autenticação e autorização antes de expor a API publicamente.
+Todos os endpoints da API, exceto `POST /auth/login` e os arquivos públicos de `uploads/`, exigem o cabeçalho `Authorization: Bearer <token>`. O token é JWT stateless e expira conforme `APP_JWT_EXPIRATION_MS`.
 
-O CORS permanece restrito a `http://localhost:3000` por padrão. Antes do deploy, defina `CORS_ALLOWED_ORIGINS` com o domínio HTTPS real do dashboard. A autenticação de usuários continua sendo uma etapa de produto separada, pois exige telas de login, perfis e política de permissões no frontend.
+O usuário administrador é configurado por `APP_ADMIN_USERNAME` e `APP_ADMIN_PASSWORD_HASH`. Para desenvolvimento, o `.env.example` usa `{noop}` somente como exemplo; em produção, use uma senha com `{bcrypt}` e um segredo JWT aleatório com pelo menos 32 bytes.
+
+Nunca publique `.env`, senhas, tokens ou credenciais do banco. Restrinja `CORS_ALLOWED_ORIGINS` ao domínio HTTPS real do frontend, desative `spring.jpa.show-sql` em produção e mantenha a validação de tipo, conteúdo, dimensões e tamanho dos uploads.
+
+O CORS permanece restrito a `http://localhost:3000` por padrão. Antes do deploy, defina `CORS_ALLOWED_ORIGINS` com o domínio HTTPS real do dashboard.
 
 ## Projetos relacionados
 
