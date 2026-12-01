@@ -90,6 +90,8 @@ O CORS permanece restrito a `http://localhost:3000` por padrão. Antes do deploy
 
 Consulte [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir uma issue ou pull request.
 
+Para reportar uma vulnerabilidade, consulte [SECURITY.md](SECURITY.md) e utilize o canal privado de Security Advisories do GitHub.
+
 ## Licença
 
 Distribuído sob a licença [MIT](LICENSE).
