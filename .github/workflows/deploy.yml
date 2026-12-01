@@ -1,0 +1,60 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-backend
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build production
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Validate and test
+        run: mvn -B verify
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/sistema_loja_roupas
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          APP_ADMIN_USERNAME: deploy-check
+          APP_ADMIN_PASSWORD_HASH: '{noop}deploy-check'
+          APP_JWT_SECRET: 01234567890123456789012345678901
+
+      - name: Upload application artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-build-${{ github.sha }}
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Trigger provider deployment
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.PRODUCTION_DEPLOY_HOOK_URL }}
+        run: |
+          test -n "$DEPLOY_HOOK_URL" || {
+            echo "Configure o secret PRODUCTION_DEPLOY_HOOK_URL no ambiente production." >&2
+            exit 1
+          }
+          curl --fail --silent --show-error --retry 3 --request POST "$DEPLOY_HOOK_URL"
+          echo "Deploy de produção solicitado ao provedor."

@@ -54,7 +54,7 @@ public class SecurityConfig {
                         SessionCreationPolicy.STATELESS
                 ))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/login", "/uploads/**", "/error").permitAll()
+                        .requestMatchers("/auth/login", "/uploads/**", "/actuator/health", "/error").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated()
                 )

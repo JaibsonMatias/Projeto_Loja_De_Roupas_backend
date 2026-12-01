@@ -82,6 +82,14 @@ Nunca publique `.env`, senhas, tokens ou credenciais do banco. Restrinja `CORS_A
 
 O CORS permanece restrito a `http://localhost:3000` por padrão. Antes do deploy, defina `CORS_ALLOWED_ORIGINS` com o domínio HTTPS real do dashboard.
 
+## Deploy e monitoramento
+
+O workflow `Deploy production` executa `mvn verify`, armazena o JAR como artefato e chama o secret `PRODUCTION_DEPLOY_HOOK_URL` do ambiente protegido `production` quando executado manualmente ou por uma tag `vX.Y.Z`. O hook pode ser fornecido por Render, Railway ou outro provedor compatível.
+
+O endpoint público `GET /actuator/health` retorna apenas o estado da aplicação, sem expor detalhes internos. Configure a variável de repositório `PRODUCTION_URL` com a URL completa desse endpoint para que o workflow `Production monitoring` execute verificações a cada 15 minutos e abra uma issue quando a API ficar indisponível.
+
+Consulte [OBSERVABILITY.md](OBSERVABILITY.md) para métricas, limiares e alertas recomendados.
+
 ## Projetos relacionados
 
 - [Dashboard da Loja de Roupas](https://github.com/JaibsonMatias/dashboard-loja-roupas)
