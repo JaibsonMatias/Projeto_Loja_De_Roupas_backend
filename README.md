@@ -92,6 +92,8 @@ Consulte [OBSERVABILITY.md](OBSERVABILITY.md) para métricas, limiares e alertas
 
 Se o smoke test do `/actuator/health` falhar após o deploy, o workflow chama `PRODUCTION_ROLLBACK_HOOK_URL` para restaurar a última versão saudável no provedor. O workflow `Rollback production` permite solicitar recuperação manual com um motivo registrado. O hook deve ser idempotente e estar protegido no ambiente `production`.
 
+Para configurar Render, Railway ou Vercel sem publicar credenciais, consulte [WEBHOOKS.md](WEBHOOKS.md). A captura opcional de exceções e tracing usa Sentry quando `SENTRY_DSN` estiver configurado; consulte [OBSERVABILITY.md](OBSERVABILITY.md).
+
 ## Projetos relacionados
 
 - [Dashboard da Loja de Roupas](https://github.com/JaibsonMatias/dashboard-loja-roupas)
