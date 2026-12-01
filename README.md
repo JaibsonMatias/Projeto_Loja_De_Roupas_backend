@@ -90,6 +90,8 @@ O endpoint público `GET /actuator/health` retorna apenas o estado da aplicaçã
 
 Consulte [OBSERVABILITY.md](OBSERVABILITY.md) para métricas, limiares e alertas recomendados.
 
+Se o smoke test do `/actuator/health` falhar após o deploy, o workflow chama `PRODUCTION_ROLLBACK_HOOK_URL` para restaurar a última versão saudável no provedor. O workflow `Rollback production` permite solicitar recuperação manual com um motivo registrado. O hook deve ser idempotente e estar protegido no ambiente `production`.
+
 ## Projetos relacionados
 
 - [Dashboard da Loja de Roupas](https://github.com/JaibsonMatias/dashboard-loja-roupas)
