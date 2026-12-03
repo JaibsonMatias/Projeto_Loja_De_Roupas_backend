@@ -7,11 +7,15 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import sistema_loja_roupas.repository.AuditoriaOperacaoRepository;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -34,7 +38,10 @@ class AuditoriaOperacaoControllerTest {
         mockMvc = MockMvcBuilders.standaloneSetup(
                 new AuditoriaOperacaoController(repository)
         ).build();
-        when(repository.findAll(any(Pageable.class))).thenReturn(Page.empty());
+        when(repository.findAll(any(Pageable.class))).thenAnswer(invocation -> {
+            Pageable pageable = invocation.getArgument(0);
+            return new PageImpl<>(List.of(), pageable, 0);
+        });
     }
 
     @Test
