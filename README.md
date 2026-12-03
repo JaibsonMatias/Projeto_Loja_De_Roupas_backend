@@ -50,15 +50,15 @@ As variáveis `CORS_ALLOWED_ORIGINS`, `UPLOAD_DIR`, `MAX_FILE_SIZE` e `MAX_REQUE
 Pré-requisitos: Docker Engine/Desktop com Compose v2.
 
 ```bash
-cp .env.docker.example .env.docker
-# edite .env.docker e substitua as senhas e o segredo JWT
-docker compose --env-file .env.docker up --build -d
-docker compose --env-file .env.docker ps
+cp docker.env.example docker.env
+# edite docker.env e substitua as senhas e o segredo JWT
+docker compose --env-file docker.env up --build -d
+docker compose --env-file docker.env ps
 ```
 
-A API ficará disponível em <http://localhost:8080>. A documentação OpenAPI fica em <http://localhost:8080/swagger-ui.html> quando habilitada na versão correspondente. O PostgreSQL e os uploads usam volumes persistentes. Para acompanhar os logs: `docker compose --env-file .env.docker logs -f api`. Para parar sem apagar os dados: `docker compose --env-file .env.docker down`. Não use `down -v` a menos que queira apagar o banco e os uploads.
+A API ficará disponível em <http://localhost:8080>. A documentação OpenAPI fica em <http://localhost:8080/swagger-ui.html> quando habilitada na versão correspondente. O PostgreSQL e os uploads usam volumes persistentes. Para acompanhar os logs: `docker compose --env-file docker.env logs -f api`. Para parar sem apagar os dados: `docker compose --env-file docker.env down`. Não use `down -v` a menos que queira apagar o banco e os uploads.
 
-O arquivo `.env.docker` não deve ser versionado. O exemplo usa credenciais fracas e autenticação `{noop}` somente para desenvolvimento local; substitua por senha forte e hash BCrypt antes de qualquer ambiente compartilhado ou público.
+O arquivo `docker.env` não deve ser versionado. O exemplo usa credenciais fracas e autenticação `{noop}` somente para desenvolvimento local; substitua por senha forte e hash BCrypt antes de qualquer ambiente compartilhado ou público.
 
 ## Principais endpoints
 
