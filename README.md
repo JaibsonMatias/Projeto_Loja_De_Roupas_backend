@@ -57,7 +57,7 @@ As variáveis `CORS_ALLOWED_ORIGINS`, `UPLOAD_DIR`, `MAX_FILE_SIZE` e `MAX_REQUE
 - `/vendas`
 - `/vendas/relatorio/*`
 
-Os endpoints de listagem, filtros, relatórios e exportação estão documentados diretamente nos controllers em `src/main/java`.
+A documentação interativa da API está disponível em `http://localhost:8080/swagger-ui.html`, e o contrato OpenAPI em `http://localhost:8080/v3/api-docs`. Os endpoints protegidos podem ser testados pelo botão **Authorize** usando o JWT obtido em `POST /auth/login`.
 
 ## Imagens
 
