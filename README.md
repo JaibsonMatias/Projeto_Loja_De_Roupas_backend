@@ -45,6 +45,21 @@ O perfil de desenvolvimento utiliza `spring.jpa.hibernate.ddl-auto=update`. Para
 
 As variáveis `CORS_ALLOWED_ORIGINS`, `UPLOAD_DIR`, `MAX_FILE_SIZE` e `MAX_REQUEST_SIZE` permitem ajustar a implantação sem alterar o código. Separe múltiplas origens CORS por vírgula.
 
+## Executando com Docker Compose
+
+Pré-requisitos: Docker Engine/Desktop com Compose v2.
+
+```bash
+cp docker.env.example docker.env
+# edite docker.env e substitua as senhas e o segredo JWT
+docker compose --env-file docker.env up --build -d
+docker compose --env-file docker.env ps
+```
+
+A API ficará disponível em <http://localhost:8080>. A documentação OpenAPI fica em <http://localhost:8080/swagger-ui.html>. O PostgreSQL e os uploads usam volumes persistentes. Para acompanhar os logs: `docker compose --env-file docker.env logs -f api`. Para parar sem apagar os dados: `docker compose --env-file docker.env down`. Não use `down -v` a menos que queira apagar o banco e os uploads.
+
+O arquivo `docker.env` não deve ser versionado. O exemplo usa credenciais fracas e autenticação `{noop}` somente para desenvolvimento local; substitua por senha forte e hash BCrypt antes de qualquer ambiente compartilhado ou público.
+
 ## Principais endpoints
 
 - `POST /auth/login` — autentica o administrador e retorna um JWT;
