@@ -54,7 +54,8 @@ public class SecurityConfig {
                         SessionCreationPolicy.STATELESS
                 ))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/login", "/uploads/**", "/actuator/health", "/error").permitAll()
+                        .requestMatchers("/auth/login", "/uploads/**", "/actuator/health", "/error",
+                                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated()
                 )
