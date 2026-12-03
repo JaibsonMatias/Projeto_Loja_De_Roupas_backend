@@ -23,12 +23,21 @@ jobs:
           java-version: 17
           cache: maven
 
-      - name: Validate and test
+      - name: Validate and test with coverage
         run: mvn -B verify
         env:
           DB_URL: jdbc:postgresql://localhost:5432/sistema_loja_roupas
           DB_USERNAME: postgres
           DB_PASSWORD: postgres
+
+      - name: Upload JaCoCo coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jacoco-report
+          path: target/site/jacoco/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Validate Docker Compose configuration
         run: docker compose --env-file docker.env.example config --quiet
