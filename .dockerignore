@@ -7,3 +7,4 @@
 target
 uploads
 *.log
+docker.env
