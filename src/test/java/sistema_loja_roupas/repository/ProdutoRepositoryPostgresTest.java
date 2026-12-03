@@ -21,32 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "spring.jpa.hibernate.ddl-auto=validate",
         "spring.flyway.enabled=true",
         "spring.flyway.baseline-on-migrate=false"
-    @Test
-    void deveRetornarProdutosPaginadosComOrdenacaoEstavel() {
-        for (int i = 1; i <= 3; i++) {
-            Produto produto = new Produto();
-            produto.setNome("Produto página " + i);
-            produto.setPreco(new BigDecimal("10.00"));
-            produto.setQuantidadeEstoque(10);
-            produto.setEstoqueMinimo(2);
-            produto.setCodigoBarras("789123456700" + i);
-            produto.setAtivo(true);
-            produtoRepository.save(produto);
-        }
-        produtoRepository.flush();
-
-        Page<Produto> pagina = produtoRepository.findAll(PageRequest.of(
-                0, 2, Sort.by(Sort.Direction.DESC, "id")
-        ));
-
-        assertThat(pagina.getContent()).hasSize(2);
-        assertThat(pagina.getTotalElements()).isEqualTo(3);
-        assertThat(pagina.getTotalPages()).isEqualTo(2);
-        assertThat(pagina.getContent().get(0).getId())
-                .isGreaterThan(pagina.getContent().get(1).getId());
-    }
-}
-)
+})
 @Testcontainers
 class ProdutoRepositoryPostgresTest {
 
@@ -81,5 +56,30 @@ class ProdutoRepositoryPostgresTest {
         assertThat(produtoRepository.buscarProdutosComEstoqueBaixo())
                 .extracting(Produto::getCodigoBarras)
                 .containsExactly("7891234567890");
+    }
+
+    @Test
+    void deveRetornarProdutosPaginadosComOrdenacaoEstavel() {
+        for (int i = 1; i <= 3; i++) {
+            Produto produto = new Produto();
+            produto.setNome("Produto página " + i);
+            produto.setPreco(new BigDecimal("10.00"));
+            produto.setQuantidadeEstoque(10);
+            produto.setEstoqueMinimo(2);
+            produto.setCodigoBarras("789123456700" + i);
+            produto.setAtivo(true);
+            produtoRepository.save(produto);
+        }
+        produtoRepository.flush();
+
+        Page<Produto> pagina = produtoRepository.findAll(PageRequest.of(
+                0, 2, Sort.by(Sort.Direction.DESC, "id")
+        ));
+
+        assertThat(pagina.getContent()).hasSize(2);
+        assertThat(pagina.getTotalElements()).isEqualTo(3);
+        assertThat(pagina.getTotalPages()).isEqualTo(2);
+        assertThat(pagina.getContent().get(0).getId())
+                .isGreaterThan(pagina.getContent().get(1).getId());
     }
 }
