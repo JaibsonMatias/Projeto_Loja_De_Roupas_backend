@@ -1,8 +1,6 @@
 
 package sistema_loja_roupas.service;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -196,15 +194,6 @@ public class VendaService {
     @Transactional(readOnly = true)
     public List<Venda> listarVendas() {
         return vendaRepository.findAll();
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Venda> listarVendasPaginado(int pagina, int tamanho) {
-        int paginaSegura = Math.max(0, pagina);
-        int tamanhoSeguro = Math.min(Math.max(1, tamanho), 100);
-        return vendaRepository.findAll(PageRequest.of(
-                paginaSegura, tamanhoSeguro, Sort.by(Sort.Direction.DESC, "dataVenda")
-        ));
     }
 
     @Transactional(readOnly = true)
