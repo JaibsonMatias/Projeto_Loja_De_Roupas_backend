@@ -10,3 +10,4 @@ target/
 .settings/
 *.log
 .DS_Store
+docker.env
