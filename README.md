@@ -47,7 +47,7 @@ As variáveis `CORS_ALLOWED_ORIGINS`, `UPLOAD_DIR`, `MAX_FILE_SIZE` e `MAX_REQUE
 
 ## Banco de dados e migrações
 
-O schema é versionado com Flyway em `src/main/resources/db/migration`. Em um banco novo, o Flyway executa a migração inicial antes de o Hibernate validar as entidades. Para bancos existentes com tabelas e sem histórico Flyway, `baseline-on-migrate` registra a versão 1 sem reaplicar a migração inicial sobre os dados; o Hibernate valida o schema atual.
+O schema é versionado com Flyway em `src/main/resources/db/migration`. A migração `V2` cria a tabela e os índices da trilha de auditoria. Em um banco novo, o Flyway executa a migração inicial antes de o Hibernate validar as entidades. Para bancos existentes com tabelas e sem histórico Flyway, `baseline-on-migrate` registra a versão 1 sem reaplicar a migração inicial sobre os dados; o Hibernate valida o schema atual.
 
 Antes de habilitar migrações em um banco existente, faça backup e confirme que as tabelas e colunas correspondem ao modelo atual. Se houver diferenças, ajuste o schema com uma migração específica antes de ativar a validação. Não altere `JPA_DDL_AUTO` para `update` em produção.
 
@@ -79,6 +79,9 @@ O arquivo `docker.env` não deve ser versionado. O exemplo usa credenciais fraca
 - `/movimentacoes-estoque`
 - `/vendas`
 - `/vendas/relatorio/*`
+- `GET /auditoria?pagina=0&tamanho=20` — consulta administrativa da trilha de auditoria (páginas de até 100 registros).
+
+A trilha de auditoria registra método, rota, status HTTP, usuário autenticado e data/hora de operações de escrita. Não armazena corpos de requisição, tokens, parâmetros de consulta ou endereços IP. A consulta é restrita ao papel `ADMIN`.
 
 A documentação interativa da API está disponível em `http://localhost:8080/swagger-ui.html`, e o contrato OpenAPI em `http://localhost:8080/v3/api-docs`. Os endpoints protegidos podem ser testados pelo botão **Authorize** usando o JWT obtido em `POST /auth/login`.
 
