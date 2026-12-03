@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import sistema_loja_roupas.dto.*;
 import org.springframework.web.bind.annotation.RequestParam;
