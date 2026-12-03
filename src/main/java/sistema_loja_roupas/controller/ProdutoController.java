@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import org.springframework.data.domain.Page;
 import sistema_loja_roupas.dto.ProdutoEstoqueResponse;
 import sistema_loja_roupas.dto.RelatorioEstoqueResponse;
 import org.springframework.http.HttpHeaders;
@@ -39,6 +40,13 @@ public class ProdutoController {
     @GetMapping
     public List<Produto> listarTodos() {
         return produtoService.listarTodos();
+    }
+
+    @GetMapping("/pagina")
+    public Page<Produto> listarPaginado(
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "20") int tamanho) {
+        return produtoService.listarPaginado(pagina, tamanho);
     }
 
     @GetMapping("/estoque-baixo")
