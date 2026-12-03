@@ -15,6 +15,9 @@ import sistema_loja_roupas.entity.Fornecedor;
 import sistema_loja_roupas.repository.FornecedorRepository;
 
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import sistema_loja_roupas.dto.ProdutoEstoqueResponse;
 import sistema_loja_roupas.dto.RelatorioEstoqueResponse;
