@@ -126,6 +126,14 @@ public class ProdutoService {
         return produtoRepository.findAll();
     }
 
+    public Page<Produto> listarPaginado(int pagina, int tamanho) {
+        int paginaSegura = Math.max(0, pagina);
+        int tamanhoSeguro = Math.min(Math.max(1, tamanho), 100);
+        return produtoRepository.findAll(PageRequest.of(
+                paginaSegura, tamanhoSeguro, Sort.by(Sort.Direction.DESC, "id")
+        ));
+    }
+
     public List<Produto> listarProdutosComEstoqueBaixo() {
         return produtoRepository.buscarProdutosComEstoqueBaixo();
     }
