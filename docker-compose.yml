@@ -5,8 +5,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: sistema_loja_roupas
-      POSTGRES_USER: ${DB_USERNAME:?Configure DB_USERNAME no .env.docker}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Configure DB_PASSWORD no .env.docker}
+      POSTGRES_USER: ${DB_USERNAME:?Configure DB_USERNAME no docker.env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Configure DB_PASSWORD no docker.env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -33,9 +33,9 @@ services:
       SERVER_PORT: 8080
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
       UPLOAD_DIR: /app/uploads
-      APP_ADMIN_USERNAME: ${APP_ADMIN_USERNAME:?Configure APP_ADMIN_USERNAME no .env.docker}
-      APP_ADMIN_PASSWORD_HASH: ${APP_ADMIN_PASSWORD_HASH:?Configure APP_ADMIN_PASSWORD_HASH no .env.docker}
-      APP_JWT_SECRET: ${APP_JWT_SECRET:?Configure APP_JWT_SECRET no .env.docker}
+      APP_ADMIN_USERNAME: ${APP_ADMIN_USERNAME:?Configure APP_ADMIN_USERNAME no docker.env}
+      APP_ADMIN_PASSWORD_HASH: ${APP_ADMIN_PASSWORD_HASH:?Configure APP_ADMIN_PASSWORD_HASH no docker.env}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?Configure APP_JWT_SECRET no docker.env}
       APP_JWT_EXPIRATION_MS: ${APP_JWT_EXPIRATION_MS:-28800000}
       SENTRY_DSN: ${SENTRY_DSN:-}
     ports:
