@@ -41,9 +41,17 @@ mvn spring-boot:run
 
 Por padrão, a API inicia em <http://localhost:8080>.
 
-O perfil de desenvolvimento utiliza `spring.jpa.hibernate.ddl-auto=update`. Para produção, prefira migrações versionadas e uma política explícita de schema.
+O Hibernate utiliza `ddl-auto=validate`: o Flyway controla a criação e evolução do schema, e o Hibernate verifica se as entidades correspondem às tabelas.
 
 As variáveis `CORS_ALLOWED_ORIGINS`, `UPLOAD_DIR`, `MAX_FILE_SIZE` e `MAX_REQUEST_SIZE` permitem ajustar a implantação sem alterar o código. Separe múltiplas origens CORS por vírgula.
+
+## Banco de dados e migrações
+
+O schema é versionado com Flyway em `src/main/resources/db/migration`. Em um banco novo, o Flyway executa a migração inicial antes de o Hibernate validar as entidades. Para bancos existentes com tabelas e sem histórico Flyway, `baseline-on-migrate` registra a versão 1 sem reaplicar a migração inicial sobre os dados; o Hibernate valida o schema atual.
+
+Antes de habilitar migrações em um banco existente, faça backup e confirme que as tabelas e colunas correspondem ao modelo atual. Se houver diferenças, ajuste o schema com uma migração específica antes de ativar a validação. Não altere `JPA_DDL_AUTO` para `update` em produção.
+
+Os testes de integração usam Testcontainers e iniciam PostgreSQL 16 automaticamente. É necessário ter Docker disponível para executar `mvn verify`.
 
 ## Executando com Docker Compose
 
