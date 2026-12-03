@@ -41,7 +41,7 @@ mvn spring-boot:run
 
 Por padrão, a API inicia em <http://localhost:8080>.
 
-O Hibernate utiliza `ddl-auto=validate`: o Flyway controla a criação e evolução do schema, e o Hibernate verifica se as entidades correspondem às tabelas.
+No ambiente local, o `.env.example` mantém `JPA_DDL_AUTO=update` para facilitar o desenvolvimento. No Docker, `JPA_DDL_AUTO=validate` faz o Hibernate conferir o schema criado pelo Flyway, sem alterações automáticas nas tabelas.
 
 As variáveis `CORS_ALLOWED_ORIGINS`, `UPLOAD_DIR`, `MAX_FILE_SIZE` e `MAX_REQUEST_SIZE` permitem ajustar a implantação sem alterar o código. Separe múltiplas origens CORS por vírgula.
 
