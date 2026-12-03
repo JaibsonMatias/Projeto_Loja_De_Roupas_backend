@@ -60,14 +60,6 @@ A API ficará disponível em <http://localhost:8080>. A documentação OpenAPI f
 
 O arquivo `docker.env` não deve ser versionado. O exemplo usa credenciais fracas e autenticação `{noop}` somente para desenvolvimento local; substitua por senha forte e hash BCrypt antes de qualquer ambiente compartilhado ou público.
 
-## Banco de dados e migrações
-
-O schema é versionado com Flyway em `src/main/resources/db/migration`. Em um banco novo, o Flyway executa a migração inicial antes de o Hibernate validar as entidades. Para bancos existentes com tabelas, `baseline-on-migrate` registra a versão 1 sem reaplicar a migração inicial sobre os dados; o Hibernate passa a validar o schema com `ddl-auto=validate`.
-
-Antes de habilitar migrações em um banco existente, faça backup e confirme que as tabelas e colunas correspondem ao modelo atual. Se houver diferenças, ajuste o schema com uma migração específica antes de ativar a validação.
-
-Os testes de integração usam Testcontainers e iniciam PostgreSQL 16 automaticamente. É necessário ter Docker disponível para executar `mvn verify`.
-
 ## Principais endpoints
 
 - `POST /auth/login` — autentica o administrador e retorna um JWT;
