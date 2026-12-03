@@ -199,6 +199,15 @@ public class VendaService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Venda> listarVendasPaginado(int pagina, int tamanho) {
+        int paginaSegura = Math.max(0, pagina);
+        int tamanhoSeguro = Math.min(Math.max(1, tamanho), 100);
+        return vendaRepository.findAll(PageRequest.of(
+                paginaSegura, tamanhoSeguro, Sort.by(Sort.Direction.DESC, "dataVenda")
+        ));
+    }
+
+    @Transactional(readOnly = true)
     public Venda buscarVendaPorId(Long id) {
         return vendaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
