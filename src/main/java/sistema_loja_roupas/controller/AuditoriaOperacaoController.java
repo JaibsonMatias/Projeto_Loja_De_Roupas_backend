@@ -24,10 +24,10 @@ public class AuditoriaOperacaoController {
 
     @GetMapping
     public Page<AuditoriaOperacao> listar(
-            @RequestParam(defaultValue = "0") int pagina,
-            @RequestParam(defaultValue = "20") int tamanho) {
-        int paginaSegura = Math.max(0, pagina);
-        int tamanhoSeguro = Math.min(Math.max(1, tamanho), 100);
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "20") int size) {
+        int paginaSegura = Math.max(0, page);
+        int tamanhoSeguro = Math.min(Math.max(1, size), 100);
         return repository.findAll(PageRequest.of(
                 paginaSegura,
                 tamanhoSeguro,
