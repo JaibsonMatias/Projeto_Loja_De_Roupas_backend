@@ -29,3 +29,9 @@ jobs:
           DB_URL: jdbc:postgresql://localhost:5432/sistema_loja_roupas
           DB_USERNAME: postgres
           DB_PASSWORD: postgres
+
+      - name: Validate Docker Compose configuration
+        run: docker compose --env-file docker.env.example config --quiet
+
+      - name: Build backend Docker image
+        run: docker build -t loja-roupas-api:ci .
