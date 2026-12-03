@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 import java.util.List;
-import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import sistema_loja_roupas.dto.*;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -36,13 +35,6 @@ public class VendaController {
     @GetMapping
     public java.util.List<Venda> listarVendas() {
         return vendaService.listarVendas();
-    }
-
-    @GetMapping("/pagina")
-    public Page<Venda> listarVendasPaginado(
-            @RequestParam(defaultValue = "0") int pagina,
-            @RequestParam(defaultValue = "20") int tamanho) {
-        return vendaService.listarVendasPaginado(pagina, tamanho);
     }
 
     @GetMapping("/{id}")
