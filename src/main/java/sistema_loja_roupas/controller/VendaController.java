@@ -38,6 +38,13 @@ public class VendaController {
         return vendaService.listarVendas();
     }
 
+    @GetMapping("/pagina")
+    public Page<Venda> listarVendasPaginado(
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "20") int tamanho) {
+        return vendaService.listarVendasPaginado(pagina, tamanho);
+    }
+
     @GetMapping("/{id}")
     public Venda buscarVendaPorId(@PathVariable Long id) {
         return vendaService.buscarVendaPorId(id);
