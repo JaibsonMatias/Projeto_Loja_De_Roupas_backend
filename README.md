@@ -56,7 +56,7 @@ docker compose --env-file docker.env up --build -d
 docker compose --env-file docker.env ps
 ```
 
-A API ficará disponível em <http://localhost:8080>. A documentação OpenAPI fica em <http://localhost:8080/swagger-ui.html> quando habilitada na versão correspondente. O PostgreSQL e os uploads usam volumes persistentes. Para acompanhar os logs: `docker compose --env-file docker.env logs -f api`. Para parar sem apagar os dados: `docker compose --env-file docker.env down`. Não use `down -v` a menos que queira apagar o banco e os uploads.
+A API ficará disponível em <http://localhost:8080>. A documentação OpenAPI fica em <http://localhost:8080/swagger-ui.html>. O PostgreSQL e os uploads usam volumes persistentes. Para acompanhar os logs: `docker compose --env-file docker.env logs -f api`. Para parar sem apagar os dados: `docker compose --env-file docker.env down`. Não use `down -v` a menos que queira apagar o banco e os uploads.
 
 O arquivo `docker.env` não deve ser versionado. O exemplo usa credenciais fracas e autenticação `{noop}` somente para desenvolvimento local; substitua por senha forte e hash BCrypt antes de qualquer ambiente compartilhado ou público.
 
@@ -72,7 +72,7 @@ O arquivo `docker.env` não deve ser versionado. O exemplo usa credenciais fraca
 - `/vendas`
 - `/vendas/relatorio/*`
 
-Os endpoints de listagem, filtros, relatórios e exportação estão documentados diretamente nos controllers em `src/main/java`.
+A documentação interativa da API está disponível em `http://localhost:8080/swagger-ui.html`, e o contrato OpenAPI em `http://localhost:8080/v3/api-docs`. Os endpoints protegidos podem ser testados pelo botão **Authorize** usando o JWT obtido em `POST /auth/login`.
 
 ## Imagens
 
