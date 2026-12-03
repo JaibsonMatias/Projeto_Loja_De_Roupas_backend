@@ -15,9 +15,6 @@ import sistema_loja_roupas.entity.Fornecedor;
 import sistema_loja_roupas.repository.FornecedorRepository;
 
 import java.util.List;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 
 import sistema_loja_roupas.dto.ProdutoEstoqueResponse;
 import sistema_loja_roupas.dto.RelatorioEstoqueResponse;
@@ -124,14 +121,6 @@ public class ProdutoService {
 
     public List<Produto> listarTodos() {
         return produtoRepository.findAll();
-    }
-
-    public Page<Produto> listarPaginado(int pagina, int tamanho) {
-        int paginaSegura = Math.max(0, pagina);
-        int tamanhoSeguro = Math.min(Math.max(1, tamanho), 100);
-        return produtoRepository.findAll(PageRequest.of(
-                paginaSegura, tamanhoSeguro, Sort.by(Sort.Direction.DESC, "id")
-        ));
     }
 
     public List<Produto> listarProdutosComEstoqueBaixo() {
