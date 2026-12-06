@@ -19,6 +19,10 @@ public interface ProdutoRepository
     @Query("SELECT p FROM Produto p WHERE p.id = :id")
     Optional<Produto> buscarPorIdComBloqueio(@Param("id") Long id);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Produto p WHERE p.id IN :ids ORDER BY p.id ASC")
+    List<Produto> buscarPorIdsComBloqueioOrdenados(@Param("ids") List<Long> ids);
+
     @Query("""
             SELECT p FROM Produto p
             WHERE p.quantidadeEstoque <= p.estoqueMinimo
