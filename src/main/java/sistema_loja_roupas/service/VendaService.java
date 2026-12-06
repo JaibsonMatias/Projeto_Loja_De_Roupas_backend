@@ -83,7 +83,7 @@ public class VendaService {
         for (ItemVendaRequest itemRequest : request.getItens()) {
 
             Produto produto = produtoRepository
-                    .findById(itemRequest.getProdutoId())
+                    .buscarPorIdComBloqueio(itemRequest.getProdutoId())
                     .orElseThrow(() -> new ResponseStatusException(
                             HttpStatus.NOT_FOUND,
                             "Produto não encontrado: "
