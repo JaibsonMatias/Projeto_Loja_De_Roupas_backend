@@ -18,7 +18,7 @@
         <poi.version>6.0.0</poi.version>
         <jjwt.version>0.12.6</jjwt.version>
         <testcontainers.version>1.21.4</testcontainers.version>
-        <springdoc.version>2.8.17</springdoc.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <sentry.version>8.66.0</sentry.version>
         <jacoco.version>0.8.13</jacoco.version>
     </properties>
