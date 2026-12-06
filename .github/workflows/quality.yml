@@ -42,5 +42,14 @@ jobs:
       - name: Validate Docker Compose configuration
         run: docker compose --env-file docker.env.example config --quiet
 
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.32.3
+
+      - name: Validate Kubernetes manifests
+        run: kubectl kustomize k8s/base > /dev/null
+
       - name: Build backend Docker image
         run: docker build -t loja-roupas-api:ci .
