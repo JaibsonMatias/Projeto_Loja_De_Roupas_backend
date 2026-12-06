@@ -79,11 +79,19 @@ public class VendaService {
         List<ItemVenda> itensVenda = new ArrayList<>();
         List<MovimentacaoEstoque> movimentacoes = new ArrayList<>();
 
+        // Bloquear produtos em ordem crescente para reduzir deadlocks em vendas simultâneas.
+        List<Long> produtoIdsOrdenados = request.getItens().stream()
+                .map(ItemVendaRequest::getProdutoId)
+                .distinct()
+                .sorted()
+                .toList();
+        produtoRepository.buscarPorIdsComBloqueioOrdenados(produtoIdsOrdenados);
+
         // 3. Validar produtos e calcular valores
         for (ItemVendaRequest itemRequest : request.getItens()) {
 
             Produto produto = produtoRepository
-                    .findById(itemRequest.getProdutoId())
+                    .buscarPorIdComBloqueio(itemRequest.getProdutoId())
                     .orElseThrow(() -> new ResponseStatusException(
                             HttpStatus.NOT_FOUND,
                             "Produto não encontrado: "
@@ -264,7 +272,7 @@ public class VendaService {
         // 5. Devolver cada item ao estoque
         for (ItemVenda item : itens) {
 
-            Produto produto = produtoRepository.findById(
+            Produto produto = produtoRepository.buscarPorIdComBloqueio(
                     item.getProduto().getId()
             ).orElseThrow(() -> new ResponseStatusException(
                     HttpStatus.NOT_FOUND,

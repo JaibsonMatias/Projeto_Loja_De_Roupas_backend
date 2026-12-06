@@ -59,6 +59,23 @@ class ProdutoRepositoryPostgresTest {
     }
 
     @Test
+    void deveConsultarProdutoComBloqueioPessimistaNoPostgreSql() {
+        Produto produto = new Produto();
+        produto.setNome("Produto bloqueado");
+        produto.setPreco(new BigDecimal("29.90"));
+        produto.setQuantidadeEstoque(4);
+        produto.setEstoqueMinimo(1);
+        produto.setCodigoBarras("7891234567999");
+        produto.setAtivo(true);
+        Produto salvo = produtoRepository.saveAndFlush(produto);
+
+        assertThat(produtoRepository.buscarPorIdComBloqueio(salvo.getId()))
+                .get()
+                .extracting(Produto::getQuantidadeEstoque)
+                .isEqualTo(4);
+    }
+
+    @Test
     void deveRetornarProdutosPaginadosComOrdenacaoEstavel() {
         for (int i = 1; i <= 3; i++) {
             Produto produto = new Produto();
