@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: loja-roupas-api
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: loja-roupas-api
@@ -19,6 +19,7 @@ spec:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
+        fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -28,6 +29,9 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/uploads
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: prod
@@ -73,3 +77,7 @@ spec:
             readOnlyRootFilesystem: false
             capabilities:
               drop: ["ALL"]
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: loja-roupas-api-uploads
