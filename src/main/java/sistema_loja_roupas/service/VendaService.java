@@ -79,6 +79,14 @@ public class VendaService {
         List<ItemVenda> itensVenda = new ArrayList<>();
         List<MovimentacaoEstoque> movimentacoes = new ArrayList<>();
 
+        // Bloquear produtos em ordem crescente para reduzir deadlocks em vendas simultâneas.
+        List<Long> produtoIdsOrdenados = request.getItens().stream()
+                .map(ItemVendaRequest::getProdutoId)
+                .distinct()
+                .sorted()
+                .toList();
+        produtoRepository.buscarPorIdsComBloqueioOrdenados(produtoIdsOrdenados);
+
         // 3. Validar produtos e calcular valores
         for (ItemVendaRequest itemRequest : request.getItens()) {
 
