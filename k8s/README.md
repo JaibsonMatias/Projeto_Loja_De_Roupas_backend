@@ -16,7 +16,9 @@ kubectl create secret generic loja-roupas-api-secrets \
   --dry-run=client -o yaml | kubectl apply -f -
 ```
 
-4. Valide e aplique:
+4. Confirme que o cluster possui uma StorageClass padrão capaz de provisionar um volume `ReadWriteOnce`. O Deployment usa uma réplica para manter o volume de uploads local consistente; aumente réplicas somente após migrar os uploads para armazenamento compartilhado (por exemplo, objeto S3 compatível) e revisar a estratégia de sessão.
+
+5. Valide e aplique:
 
 ```sh
 kubectl kustomize k8s/base
