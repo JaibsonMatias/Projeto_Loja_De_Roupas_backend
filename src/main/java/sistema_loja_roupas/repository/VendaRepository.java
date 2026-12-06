@@ -4,6 +4,9 @@ import sistema_loja_roupas.entity.Venda;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Pageable;
 import java.util.List;
@@ -11,6 +14,11 @@ import java.time.LocalDateTime;
 
 public interface VendaRepository extends JpaRepository<Venda, Long>,
         JpaSpecificationExecutor<Venda> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT v FROM Venda v WHERE v.id = :id")
+    Optional<Venda> buscarPorIdComBloqueio(@Param("id") Long id);
+
 
     @Query("""
     SELECT
