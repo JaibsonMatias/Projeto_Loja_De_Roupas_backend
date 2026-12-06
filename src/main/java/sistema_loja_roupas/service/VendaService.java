@@ -264,7 +264,7 @@ public class VendaService {
         // 5. Devolver cada item ao estoque
         for (ItemVenda item : itens) {
 
-            Produto produto = produtoRepository.findById(
+            Produto produto = produtoRepository.buscarPorIdComBloqueio(
                     item.getProduto().getId()
             ).orElseThrow(() -> new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
