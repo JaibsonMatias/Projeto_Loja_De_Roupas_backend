@@ -269,7 +269,7 @@ public class VendaService {
         // 4. Buscar os itens da venda
         List<ItemVenda> itens = itemVendaRepository.findByVendaId(vendaId);
 
-        // Bloquear os produtos em ordem crescente para evitar deadlocks.
+        // Bloquear produtos em ordem crescente para evitar deadlocks.
         List<Long> produtoIdsOrdenados = itens.stream()
                 .map(item -> item.getProduto().getId())
                 .distinct()
