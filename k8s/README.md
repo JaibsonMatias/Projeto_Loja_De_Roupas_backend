@@ -4,7 +4,7 @@ Os arquivos em `k8s/base/` fornecem uma base para execução no Kubernetes. Eles
 
 ## Antes de aplicar
 
-1. Publique a imagem e substitua a referência em `deployment.yaml` pelo registry/tag aprovado.
+1. Publique a imagem com uma tag imutável baseada no SHA do commit ou use um digest OCI. Substitua o marcador em `deployment.yaml` pela referência exata da imagem publicada; evite `:latest`.
 2. Ajuste `DB_URL` em `configmap.yaml` para o endpoint real do PostgreSQL.
 3. Gere previamente um hash compatível com o mecanismo de autenticação da aplicação para `APP_ADMIN_PASSWORD_HASH`. Não use a senha em texto puro.
 4. Crie o Secret no namespace de destino sem versionar seus valores:
