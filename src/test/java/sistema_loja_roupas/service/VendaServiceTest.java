@@ -72,7 +72,7 @@ class VendaServiceTest {
     @Test
     void deveCriarVendaCalcularTotalEBaixarEstoque() {
         when(clienteRepository.findById(1L)).thenReturn(Optional.of(cliente));
-        when(produtoRepository.findById(7L)).thenReturn(Optional.of(produto));
+        when(produtoRepository.buscarPorIdComBloqueio(7L)).thenReturn(Optional.of(produto));
         when(vendaRepository.save(any(Venda.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -89,7 +89,7 @@ class VendaServiceTest {
     void naoDeveCriarVendaQuandoEstoqueForInsuficiente() {
         produto.setQuantidadeEstoque(1);
         when(clienteRepository.findById(1L)).thenReturn(Optional.of(cliente));
-        when(produtoRepository.findById(7L)).thenReturn(Optional.of(produto));
+        when(produtoRepository.buscarPorIdComBloqueio(7L)).thenReturn(Optional.of(produto));
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
@@ -106,7 +106,7 @@ class VendaServiceTest {
     void naoDeveVenderProdutoInativo() {
         produto.setAtivo(false);
         when(clienteRepository.findById(1L)).thenReturn(Optional.of(cliente));
-        when(produtoRepository.findById(7L)).thenReturn(Optional.of(produto));
+        when(produtoRepository.buscarPorIdComBloqueio(7L)).thenReturn(Optional.of(produto));
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
@@ -128,7 +128,7 @@ class VendaServiceTest {
 
         when(vendaRepository.findById(15L)).thenReturn(Optional.of(venda));
         when(itemVendaRepository.findByVendaId(15L)).thenReturn(List.of(item));
-        when(produtoRepository.findById(7L)).thenReturn(Optional.of(produto));
+        when(produtoRepository.buscarPorIdComBloqueio(7L)).thenReturn(Optional.of(produto));
         when(vendaRepository.save(any(Venda.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
