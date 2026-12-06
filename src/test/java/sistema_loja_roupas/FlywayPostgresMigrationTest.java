@@ -95,7 +95,7 @@ class FlywayPostgresMigrationTest {
              Statement statement = connection.createStatement();
              ResultSet result = statement.executeQuery(
                      "SELECT version FROM " + schema + ".flyway_schema_history "
-                             + "WHERE success = TRUE ORDER BY installed_rank")) {
+                             + "WHERE success = TRUE AND version IS NOT NULL ORDER BY installed_rank")) {
             while (result.next()) {
                 versions.add(result.getString(1));
             }
