@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: loja-roupas-api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: loja-roupas-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
