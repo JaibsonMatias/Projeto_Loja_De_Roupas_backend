@@ -24,7 +24,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: ghcr.io/jaibsonmatias/projeto_loja_de_roupas_backend:latest
+          # Replace with an immutable commit-SHA tag or image digest for each release.
+          image: ghcr.io/jaibsonmatias/projeto_loja_de_roupas_backend:sha-REPLACE_WITH_COMMIT_SHA
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
