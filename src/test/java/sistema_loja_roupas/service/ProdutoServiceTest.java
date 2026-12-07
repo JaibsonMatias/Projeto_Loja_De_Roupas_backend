@@ -59,6 +59,20 @@ class ProdutoServiceTest {
 
 
     @Test
+    void deveImpedirExclusaoDeProdutoComHistoricoDeVendas() {
+        when(produtoRepository.findById(10L)).thenReturn(Optional.of(produtoExistente));
+        when(itemVendaRepository.existsByProdutoId(10L)).thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> produtoService.excluir(10L)
+        );
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        verify(produtoRepository, never()).delete(any(Produto.class));
+    }
+
+    @Test
     void deveRejeitarPrecoComMaisDeDuasCasasDecimais() {
         Produto dados = new Produto();
         dados.setPreco(new java.math.BigDecimal("12.345"));
