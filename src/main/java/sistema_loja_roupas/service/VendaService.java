@@ -146,6 +146,12 @@ public class VendaService {
                     .multiply(BigDecimal.valueOf(quantidade));
 
             total = total.add(subtotal);
+            if (total.compareTo(new BigDecimal("99999999.99")) > 0) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "O total da venda excede o limite máximo permitido"
+                );
+            }
 
             // Registrar o estoque antes da baixa
             int estoqueAnterior = produto.getQuantidadeEstoque();
