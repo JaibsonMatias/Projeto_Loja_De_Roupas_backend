@@ -244,7 +244,7 @@ public class VendaService {
     public Venda cancelarVenda(Long vendaId) {
 
         // 1. Buscar a venda
-        Venda venda = vendaRepository.findById(vendaId)
+        Venda venda = vendaRepository.buscarPorIdComBloqueio(vendaId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Venda não encontrada com ID: " + vendaId
@@ -268,6 +268,16 @@ public class VendaService {
 
         // 4. Buscar os itens da venda
         List<ItemVenda> itens = itemVendaRepository.findByVendaId(vendaId);
+
+        // Bloquear produtos em ordem crescente para evitar deadlocks.
+        List<Long> produtoIdsOrdenados = itens.stream()
+                .map(item -> item.getProduto().getId())
+                .distinct()
+                .sorted()
+                .toList();
+        if (!produtoIdsOrdenados.isEmpty()) {
+            produtoRepository.buscarPorIdsComBloqueioOrdenados(produtoIdsOrdenados);
+        }
 
         // 5. Devolver cada item ao estoque
         for (ItemVenda item : itens) {

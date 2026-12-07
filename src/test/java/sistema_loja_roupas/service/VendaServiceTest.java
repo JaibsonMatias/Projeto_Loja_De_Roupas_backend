@@ -126,7 +126,7 @@ class VendaServiceTest {
         item.setProduto(produto);
         item.setQuantidade(3);
 
-        when(vendaRepository.findById(15L)).thenReturn(Optional.of(venda));
+        when(vendaRepository.buscarPorIdComBloqueio(15L)).thenReturn(Optional.of(venda));
         when(itemVendaRepository.findByVendaId(15L)).thenReturn(List.of(item));
         when(produtoRepository.buscarPorIdComBloqueio(7L)).thenReturn(Optional.of(produto));
         when(vendaRepository.save(any(Venda.class)))
@@ -137,13 +137,15 @@ class VendaServiceTest {
         assertEquals("CANCELADA", resultado.getStatus());
         assertEquals(13, produto.getQuantidadeEstoque());
         verify(movimentacaoEstoqueRepository).save(any());
+        verify(vendaRepository).buscarPorIdComBloqueio(15L);
+        verify(produtoRepository).buscarPorIdsComBloqueioOrdenados(List.of(7L));
     }
 
     @Test
     void naoDeveCancelarVendaMaisDeUmaVez() {
         Venda venda = new Venda();
         venda.setStatus("CANCELADA");
-        when(vendaRepository.findById(15L)).thenReturn(Optional.of(venda));
+        when(vendaRepository.buscarPorIdComBloqueio(15L)).thenReturn(Optional.of(venda));
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
@@ -152,7 +154,47 @@ class VendaServiceTest {
 
         assertEquals(409, exception.getStatusCode().value());
         verify(itemVendaRepository, never()).findByVendaId(15L);
+        verify(vendaRepository).buscarPorIdComBloqueio(15L);
+        verify(produtoRepository, never()).buscarPorIdsComBloqueioOrdenados(anyList());
         verify(produtoRepository, never()).save(any(Produto.class));
+    }
+
+    @Test
+    void deveBloquearProdutosDoCancelamentoEmOrdemCrescenteDeId() {
+        Venda venda = new Venda();
+        venda.setStatus("FINALIZADA");
+
+        Produto produtoComIdMenor = new Produto();
+        produtoComIdMenor.setNome("Produto menor");
+        produtoComIdMenor.setQuantidadeEstoque(5);
+        ReflectionTestUtils.setField(produtoComIdMenor, "id", 3L);
+
+        Produto produtoComIdMaior = new Produto();
+        produtoComIdMaior.setNome("Produto maior");
+        produtoComIdMaior.setQuantidadeEstoque(8);
+        ReflectionTestUtils.setField(produtoComIdMaior, "id", 7L);
+
+        ItemVenda itemMaior = new ItemVenda();
+        itemMaior.setProduto(produtoComIdMaior);
+        itemMaior.setQuantidade(1);
+
+        ItemVenda itemMenor = new ItemVenda();
+        itemMenor.setProduto(produtoComIdMenor);
+        itemMenor.setQuantidade(2);
+
+        when(vendaRepository.buscarPorIdComBloqueio(15L)).thenReturn(Optional.of(venda));
+        when(itemVendaRepository.findByVendaId(15L))
+                .thenReturn(List.of(itemMaior, itemMenor));
+        when(produtoRepository.buscarPorIdComBloqueio(7L))
+                .thenReturn(Optional.of(produtoComIdMaior));
+        when(produtoRepository.buscarPorIdComBloqueio(3L))
+                .thenReturn(Optional.of(produtoComIdMenor));
+        when(vendaRepository.save(any(Venda.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        vendaService.cancelarVenda(15L);
+
+        verify(produtoRepository).buscarPorIdsComBloqueioOrdenados(List.of(3L, 7L));
     }
 
     private VendaRequest solicitarVenda(int quantidade) {
