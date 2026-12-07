@@ -41,7 +41,7 @@ class RateLimitFilterTest {
 
     @Test
     void mantemLimiteIndependenteParaOutroCliente() throws Exception {
-        RateLimitFilter filter = new RateLimitFilter();
+        RateLimitFilter filter = new RateLimitFilter(new ObjectMapper());
 
         for (int i = 0; i < 120; i++) {
             MockHttpServletRequest request = request("192.0.2.10", "/produtos");
@@ -56,7 +56,7 @@ class RateLimitFilterTest {
 
     @Test
     void naoLimitaRequisicoesPreflightCors() throws Exception {
-        RateLimitFilter filter = new RateLimitFilter();
+        RateLimitFilter filter = new RateLimitFilter(new ObjectMapper());
 
         for (int i = 0; i < 130; i++) {
             MockHttpServletRequest request = request("192.0.2.12", "/produtos");
@@ -76,7 +76,7 @@ class RateLimitFilterTest {
 
     @Test
     void naoLimitaVerificacoesDeSaude() throws Exception {
-        RateLimitFilter filter = new RateLimitFilter();
+        RateLimitFilter filter = new RateLimitFilter(new ObjectMapper());
 
         for (int i = 0; i < 130; i++) {
             MockHttpServletRequest request = request("192.0.2.13", "/actuator/health");
