@@ -4,6 +4,8 @@ import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -11,7 +13,7 @@ class RateLimitFilterTest {
 
     @Test
     void limitaRequisicoesPorClienteMesmoEmRotasDiferentes() throws Exception {
-        RateLimitFilter filter = new RateLimitFilter();
+        RateLimitFilter filter = new RateLimitFilter(new ObjectMapper());
 
         for (int i = 0; i < 120; i++) {
             MockHttpServletRequest request = request("192.0.2.10", "/produtos");
@@ -29,6 +31,12 @@ class RateLimitFilterTest {
 
         assertEquals(429, response.getStatus());
         assertEquals("60", response.getHeader("Retry-After"));
+        assertEquals("application/json", response.getContentType());
+        JsonNode body = new ObjectMapper().readTree(response.getContentAsString());
+        assertEquals(429, body.get("status").asInt());
+        assertEquals("Too Many Requests", body.get("error").asText());
+        assertEquals("Muitas requisições. Tente novamente mais tarde.", body.get("message").asText());
+        assertEquals("/vendas", body.get("path").asText());
     }
 
     @Test
