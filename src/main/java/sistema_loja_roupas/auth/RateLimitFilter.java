@@ -4,6 +4,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import sistema_loja_roupas.exception.ApiErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -13,9 +15,16 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.time.Instant;
 
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
+    private final ObjectMapper objectMapper;
+
+    public RateLimitFilter(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
+
     private static final long WINDOW_MILLIS = 60_000;
     private static final int MAX_REQUESTS = 120;
     private static final int MAX_TRACKED_CLIENTS = 10_000;
@@ -53,7 +62,15 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
                 response.setHeader("Retry-After", "60");
                 response.setContentType("application/json");
-                response.getWriter().write("{\"erro\":\"Muitas requisições. Tente novamente mais tarde.\"}");
+                response.setCharacterEncoding("UTF-8");
+                objectMapper.writeValue(response.getWriter(), new ApiErrorResponse(
+                        Instant.now(),
+                        HttpStatus.TOO_MANY_REQUESTS.value(),
+                        HttpStatus.TOO_MANY_REQUESTS.getReasonPhrase(),
+                        "Muitas requisições. Tente novamente mais tarde.",
+                        request.getRequestURI(),
+                        Map.of()
+                ));
                 return;
             }
 
