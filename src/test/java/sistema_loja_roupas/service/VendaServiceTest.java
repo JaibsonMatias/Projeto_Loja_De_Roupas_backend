@@ -224,6 +224,25 @@ class VendaServiceTest {
         verify(produtoRepository).buscarPorIdsComBloqueioOrdenados(List.of(3L, 7L));
     }
 
+    @Test
+    void naoDeveCriarVendaQuandoTotalExcederPrecisaoMonetariaDoBanco() {
+        produto.setPreco(new BigDecimal("99999999.99"));
+        produto.setQuantidadeEstoque(2);
+        when(clienteRepository.findById(1L)).thenReturn(Optional.of(cliente));
+        when(produtoRepository.buscarPorIdComBloqueio(7L)).thenReturn(Optional.of(produto));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> vendaService.criarVenda(solicitarVenda(2))
+        );
+
+        assertEquals(409, exception.getStatusCode().value());
+        assertEquals(2, produto.getQuantidadeEstoque());
+        verify(vendaRepository, never()).save(any(Venda.class));
+        verify(itemVendaRepository, never()).saveAll(anyList());
+        verify(movimentacaoEstoqueRepository, never()).saveAll(anyList());
+    }
+
     private VendaRequest solicitarVenda(int quantidade) {
         ItemVendaRequest item = new ItemVendaRequest();
         item.setProdutoId(7L);
