@@ -106,6 +106,13 @@ public class MovimentacaoEstoqueService {
 
         if (tipo == TipoMovimentacao.ENTRADA) {
 
+            if (quantidade > Integer.MAX_VALUE - estoqueAnterior) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "A movimentação excede o limite máximo de estoque."
+                );
+            }
+
             estoquePosterior = estoqueAnterior + quantidade;
 
         } else {
