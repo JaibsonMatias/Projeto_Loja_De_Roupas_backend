@@ -64,15 +64,9 @@ public class ProdutoController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> excluir(@PathVariable Long id) {
-        try {
-            produtoService.excluir(id);
-            return ResponseEntity.noContent().build();
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(e.getMessage());
-        }
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        produtoService.excluir(id);
+        return ResponseEntity.noContent().build();
     }
     @PatchMapping("/{id}/inativar")
     public ResponseEntity<Produto> inativar(@PathVariable Long id) {
