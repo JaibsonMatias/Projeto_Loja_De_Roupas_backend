@@ -14,6 +14,7 @@ import sistema_loja_roupas.entity.Venda;
 import sistema_loja_roupas.service.VendaService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
 
 
 @RestController
@@ -35,6 +36,13 @@ public class VendaController {
     @GetMapping
     public java.util.List<Venda> listarVendas() {
         return vendaService.listarVendas();
+    }
+
+    @GetMapping("/pagina")
+    public Page<Venda> listarVendasPaginadas(
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "10") int tamanho) {
+        return vendaService.listarVendasPaginadas(pagina, tamanho);
     }
 
     @GetMapping("/{id}")
