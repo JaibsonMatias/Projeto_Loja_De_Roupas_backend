@@ -54,7 +54,7 @@ class ApiIntegrationTest {
     void endpointProtegidoAceitaTokenValido() throws Exception {
         MvcResult login = mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\\"username\\":\\"admin-test\\",\\"password\\":\\"senha-teste-segura\\"}"))
+                        .content("{\"username\":\"admin-test\",\"password\":\"senha-teste-segura\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
 
