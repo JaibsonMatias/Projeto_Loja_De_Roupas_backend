@@ -131,9 +131,8 @@ public class ProdutoService {
             return;
         }
 
-        BigDecimal normalizado = valor.stripTrailingZeros();
-        int casasDecimais = Math.max(normalizado.scale(), 0);
-        int digitosInteiros = normalizado.precision() - normalizado.scale();
+        int casasDecimais = Math.max(valor.scale(), 0);
+        int digitosInteiros = valor.precision() - valor.scale();
 
         if (valor.signum() < 0 || casasDecimais > 2 || digitosInteiros > 8) {
             throw new ResponseStatusException(
