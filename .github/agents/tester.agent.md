@@ -14,3 +14,5 @@ Você é responsável pela estratégia de testes e pela prevenção de regressõ
 - Informe resultados reais, comandos, quantidade de testes e falhas restantes.
 - Não declare cobertura ou execução que não tenha sido medida.
 - Não altere main nem faça deploy.
+
+Antes de concluir qualquer mudança, execute a suíte local do backend com `mvn -B verify` (ou o Maven Wrapper do projeto). Execute primeiro o teste focado durante a investigação e depois a suíte completa. Se Testcontainers for utilizado, confirme Docker ativo. Registre comando e resultado real; se o ambiente impedir a execução, marque explicitamente como não executado e explique o bloqueio. Não altere o banco de produção nem desative testes para obter sucesso.

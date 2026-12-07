@@ -59,3 +59,11 @@ Os arquivos e workflows existentes podem validar disponibilidade e documentar re
 ## Kubernetes
 
 Os manifests em `k8s/base/` são uma base de implantação. Antes de usar um cluster, ajuste a imagem para digest/tag imutável publicada, crie os Secrets necessários fora do Git e valide os manifests no ambiente de destino. A criação destes arquivos não executa deploy.
+
+## Testes locais obrigatórios
+
+1. Execute `mvn -B verify` no clone local antes de abrir/atualizar a PR.
+2. Execute o teste focado da alteração e depois a suíte completa.
+3. Confirme Docker ativo se Testcontainers for necessário.
+4. Para validação integrada, use somente PostgreSQL de desenvolvimento e registre smoke tests manuais.
+5. Informe comandos, resultados observados, commit e limitações. Não declare execução que não ocorreu.
