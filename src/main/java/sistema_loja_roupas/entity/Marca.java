@@ -3,7 +3,8 @@ package sistema_loja_roupas.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "marcas")
 public class Marca {

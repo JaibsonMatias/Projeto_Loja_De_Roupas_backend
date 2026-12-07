@@ -29,12 +29,18 @@ public class SecurityConfig {
     UserDetailsService userDetailsService(
             @Value("${app.auth.admin-username}") String username,
             @Value("${app.auth.admin-password-hash}") String passwordHash) {
+
         if (username == null || username.isBlank()
                 || passwordHash == null || passwordHash.isBlank()) {
             throw new IllegalStateException(
                     "Configure app.auth.admin-username e app.auth.admin-password-hash."
             );
         }
+
+        System.out.println("ADMIN CONFIGURADO: " + username);
+        System.out.println("HASH PRESENTE: " + !passwordHash.isBlank());
+        System.out.println("PREFIXO BCRYPT: " + passwordHash.startsWith("{bcrypt}"));
+
         return new InMemoryUserDetailsManager(
                 User.withUsername(username)
                         .password(passwordHash)

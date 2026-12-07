@@ -30,10 +30,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
         String authorization = request.getHeader("Authorization");
+        System.out.println("===== DIAGNOSTICO JWT =====");
+        System.out.println("ROTA: " + request.getRequestURI());
+        System.out.println("METODO: " + request.getMethod());
+        System.out.println("HEADER BEARER PRESENTE: "
+                + (authorization != null && authorization.startsWith("Bearer ")));
+        System.out.println("AUTHENTICATION ANTES: "
+                + SecurityContextHolder.getContext().getAuthentication());
         if (authorization == null || !authorization.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
+
         }
+        System.out.println("AUTHENTICATION DEPOIS: "
+                + SecurityContextHolder.getContext().getAuthentication());
 
         String token = authorization.substring(7);
         try {
