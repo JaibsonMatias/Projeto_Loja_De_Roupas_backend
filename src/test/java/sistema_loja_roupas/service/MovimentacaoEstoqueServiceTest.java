@@ -82,6 +82,22 @@ class MovimentacaoEstoqueServiceTest {
     }
 
     @Test
+    void naoDevePermitirEntradaQueExcedaLimiteDeInteiro() {
+        produto.setQuantidadeEstoque(Integer.MAX_VALUE - 2);
+        MovimentacaoEstoqueRequest request = solicitar("ENTRADA", 3);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> movimentacaoService.registrarMovimentacao(request)
+        );
+
+        assertEquals(409, exception.getStatusCode().value());
+        assertEquals(Integer.MAX_VALUE - 2, produto.getQuantidadeEstoque());
+        verify(produtoRepository, never()).save(any(Produto.class));
+        verify(movimentacaoRepository, never()).save(any(MovimentacaoEstoque.class));
+    }
+
+    @Test
     void naoDevePermitirSaidaMaiorQueEstoqueDisponivel() {
         MovimentacaoEstoqueRequest request = solicitar("SAIDA", 11);
 
