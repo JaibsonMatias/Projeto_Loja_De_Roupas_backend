@@ -43,10 +43,15 @@ public class PaginacaoController {
     private PageRequest pageRequest(int pagina, int tamanho, String campoOrdenacao) {
         int paginaSegura = Math.max(0, pagina);
         int tamanhoSeguro = Math.min(Math.max(1, tamanho), 100);
+        Sort ordenacao = Sort.by(Sort.Direction.DESC, campoOrdenacao);
+        if (!"id".equals(campoOrdenacao)) {
+            ordenacao = ordenacao.and(Sort.by(Sort.Direction.DESC, "id"));
+        }
+
         return PageRequest.of(
                 paginaSegura,
                 tamanhoSeguro,
-                Sort.by(Sort.Direction.DESC, campoOrdenacao)
+                ordenacao
         );
     }
 }
