@@ -51,7 +51,7 @@ public class MovimentacaoEstoqueService {
     public MovimentacaoEstoque registrarMovimentacao(
             MovimentacaoEstoqueRequest request) {
 
-        Produto produto = produtoRepository.findById(request.getProdutoId())
+        Produto produto = produtoRepository.buscarPorIdComBloqueio(request.getProdutoId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Produto não encontrado: " + request.getProdutoId()
@@ -138,7 +138,6 @@ public class MovimentacaoEstoqueService {
                         ? request.getResponsavel().trim()
                         : null
         );
-
         return movimentacaoRepository.save(movimentacao);
     }
 
@@ -277,8 +276,7 @@ public class MovimentacaoEstoqueService {
 
         TipoMovimentacao tipoFiltro = null;
 
-        if (tipo != null && !tipo.isBlank()) {
-            try {
+        if (tipo != null && !tipo.isBlank()) {            try {
                 tipoFiltro = TipoMovimentacao.valueOf(
                         tipo.trim().toUpperCase()
                 );
@@ -418,7 +416,6 @@ public class MovimentacaoEstoqueService {
                 saldoLiquidoEstoque
         );
     }
-
     @Transactional(readOnly = true)
     public byte[] exportarRelatorioExcel(
             LocalDateTime dataInicio,
@@ -557,8 +554,7 @@ public class MovimentacaoEstoqueService {
 
                 linha.createCell(1).setCellValue(
                         movimentacao.getDataMovimentacao() != null
-                                ? movimentacao.getDataMovimentacao().format(formatador)
-                                : ""
+                                ? movimentacao.getDataMovimentacao().format(formatador)                                : ""
                 );
 
                 linha.createCell(2).setCellValue(
@@ -698,7 +694,6 @@ public class MovimentacaoEstoqueService {
 
         try (Workbook workbook = new XSSFWorkbook();
              ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-
             Sheet sheet = workbook.createSheet("Relatório Diário");
 
             Row cabecalho = sheet.createRow(0);
@@ -837,8 +832,7 @@ public class MovimentacaoEstoqueService {
                     "Total de Saídas",
                     "Total de Vendas",
                     "Total de Cancelamentos",
-                    "Saldo Líquido"
-            };
+                    "Saldo Líquido"            };
 
             for (int i = 0; i < colunas.length; i++) {
                 cabecalho.createCell(i).setCellValue(colunas[i]);
