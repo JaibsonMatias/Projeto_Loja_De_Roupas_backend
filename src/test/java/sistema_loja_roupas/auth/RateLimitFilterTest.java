@@ -46,6 +46,45 @@ class RateLimitFilterTest {
         assertEquals(200, response.getStatus());
     }
 
+    @Test
+    void naoLimitaRequisicoesPreflightCors() throws Exception {
+        RateLimitFilter filter = new RateLimitFilter();
+
+        for (int i = 0; i < 130; i++) {
+            MockHttpServletRequest request = request("192.0.2.12", "/produtos");
+            request.setMethod("OPTIONS");
+            MockHttpServletResponse response = new MockHttpServletResponse();
+
+            filter.doFilter(request, response, passingChain());
+
+            assertEquals(200, response.getStatus());
+        }
+
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        filter.doFilter(request("192.0.2.12", "/produtos"), response, passingChain());
+
+        assertEquals(200, response.getStatus());
+    }
+
+    @Test
+    void naoLimitaVerificacoesDeSaude() throws Exception {
+        RateLimitFilter filter = new RateLimitFilter();
+
+        for (int i = 0; i < 130; i++) {
+            MockHttpServletRequest request = request("192.0.2.13", "/actuator/health");
+            MockHttpServletResponse response = new MockHttpServletResponse();
+
+            filter.doFilter(request, response, passingChain());
+
+            assertEquals(200, response.getStatus());
+        }
+
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        filter.doFilter(request("192.0.2.13", "/produtos"), response, passingChain());
+
+        assertEquals(200, response.getStatus());
+    }
+
     private MockHttpServletRequest request(String remoteAddress, String path) {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", path);
         request.setRemoteAddr(remoteAddress);
