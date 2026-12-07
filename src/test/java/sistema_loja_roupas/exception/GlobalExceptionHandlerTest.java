@@ -66,6 +66,18 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void converteArgumentoInvalidoEmBadRequest() {
+        var response = handler.handleIllegalArgument(
+                new IllegalArgumentException("A data inicial não pode ser posterior à data final."),
+                request);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("A data inicial não pode ser posterior à data final.",
+                response.getBody().message());
+        assertEquals("/produtos", response.getBody().path());
+    }
+
+    @Test
     void respostaIncluiInstanteCaminhoEMapaDeErros() {
         var response = handler.handleUnreadableBody(
                 mock(org.springframework.http.converter.HttpMessageNotReadableException.class),
