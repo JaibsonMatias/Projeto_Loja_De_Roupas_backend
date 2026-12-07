@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RateLimitFilterTest {
 
@@ -31,7 +32,8 @@ class RateLimitFilterTest {
 
         assertEquals(429, response.getStatus());
         assertEquals("60", response.getHeader("Retry-After"));
-        assertEquals("application/json", response.getContentType());
+        assertTrue(response.getContentType().startsWith("application/json"));
+        assertEquals("UTF-8", response.getCharacterEncoding());
         JsonNode body = new ObjectMapper().findAndRegisterModules().readTree(response.getContentAsString());
         assertEquals(429, body.get("status").asInt());
         assertEquals("Too Many Requests", body.get("error").asText());
