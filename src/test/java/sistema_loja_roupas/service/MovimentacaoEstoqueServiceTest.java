@@ -45,7 +45,7 @@ class MovimentacaoEstoqueServiceTest {
         produto.setQuantidadeEstoque(10);
         produto.setAtivo(true);
         ReflectionTestUtils.setField(produto, "id", 7L);
-        when(produtoRepository.findById(7L)).thenReturn(Optional.of(produto));
+        when(produtoRepository.buscarPorIdComBloqueio(7L)).thenReturn(Optional.of(produto));
     }
 
     @Test
