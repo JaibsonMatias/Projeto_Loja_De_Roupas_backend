@@ -66,6 +66,7 @@ public class ProdutoService {
     }
 
     public Produto cadastrar(Produto produto) {
+        validarValoresMonetarios(produto);
 
         String codigo = produto.getCodigoBarras();
 
@@ -119,6 +120,28 @@ public class ProdutoService {
         return produtoRepository.save(produto);
     }
 
+
+    private void validarValoresMonetarios(Produto produto) {
+        validarValorMonetario("preço", produto.getPreco());
+        validarValorMonetario("preço de custo", produto.getPrecoCusto());
+    }
+
+    private void validarValorMonetario(String campo, BigDecimal valor) {
+        if (valor == null) {
+            return;
+        }
+
+        int casasDecimais = Math.max(valor.scale(), 0);
+        int digitosInteiros = valor.precision() - valor.scale();
+
+        if (valor.signum() < 0 || casasDecimais > 2 || digitosInteiros > 8) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O " + campo + " deve ser não negativo, ter no máximo duas casas decimais e respeitar o limite de 10 dígitos."
+            );
+        }
+    }
+
     public List<Produto> listarTodos() {
         return produtoRepository.findAll();
     }
@@ -159,6 +182,7 @@ public class ProdutoService {
     }
 
     public Produto atualizar(Long id, Produto dados) {
+        validarValoresMonetarios(dados);
 
         Produto produto = buscarPorId(id);
 
