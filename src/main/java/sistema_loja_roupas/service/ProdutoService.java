@@ -170,7 +170,6 @@ public class ProdutoService {
                     "Já existe outro produto cadastrado com este código de barras"
             );
         }
-
         produto.setNome(dados.getNome());
         produto.setDescricao(dados.getDescricao());
         produto.setPreco(dados.getPreco());
