@@ -294,7 +294,15 @@ public class VendaService {
                     ? 0
                     : produto.getQuantidadeEstoque();
 
-           // Devolver a quantidade ao estoque
+            if (item.getQuantidade() > Integer.MAX_VALUE - estoqueAnterior) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "O cancelamento excede o limite máximo de estoque para o produto: "
+                                + produto.getNome()
+                );
+            }
+
+            // Devolver a quantidade ao estoque
             produto.setQuantidadeEstoque(
                     estoqueAnterior + item.getQuantidade()
             );
