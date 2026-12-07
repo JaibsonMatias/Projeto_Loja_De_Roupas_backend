@@ -1,6 +1,8 @@
 
 package sistema_loja_roupas.service;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -208,6 +210,21 @@ public class VendaService {
     @Transactional(readOnly = true)
     public List<Venda> listarVendas() {
         return vendaRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Venda> listarVendasPaginadas(int pagina, int tamanho) {
+        if (pagina < 0) {
+            throw new IllegalArgumentException("A página não pode ser negativa.");
+        }
+        if (tamanho < 1 || tamanho > 100) {
+            throw new IllegalArgumentException("O tamanho da página deve estar entre 1 e 100.");
+        }
+        return vendaRepository.findAll(PageRequest.of(
+                pagina,
+                tamanho,
+                Sort.by(Sort.Direction.DESC, "dataVenda").and(Sort.by(Sort.Direction.DESC, "id"))
+        ));
     }
 
     @Transactional(readOnly = true)
