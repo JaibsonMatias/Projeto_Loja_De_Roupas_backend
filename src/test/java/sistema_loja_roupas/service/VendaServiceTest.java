@@ -7,6 +7,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.server.ResponseStatusException;
 import sistema_loja_roupas.dto.ItemVendaRequest;
 import sistema_loja_roupas.dto.VendaRequest;
@@ -33,6 +37,8 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.ArgumentMatchers.eq;
 
 @ExtendWith(MockitoExtension.class)
 class VendaServiceTest {
@@ -258,6 +264,42 @@ class VendaServiceTest {
                 exception.getMessage()
         );
         verify(vendaRepository, never()).calcularResumoVendas(any(), any());
+    }
+
+    @Test
+    void deveListarVendasPaginadasEmOrdemMaisRecente() {
+        Venda venda = new Venda();
+        Page<Venda> paginaEsperada = new PageImpl<>(List.of(venda));
+        when(vendaRepository.findAll(any(PageRequest.class))).thenReturn(paginaEsperada);
+
+        Page<Venda> resultado = vendaService.listarVendasPaginadas(1, 5);
+
+        assertEquals(paginaEsperada, resultado);
+        verify(vendaRepository).findAll(PageRequest.of(
+                1,
+                5,
+                Sort.by(Sort.Direction.DESC, "dataVenda").and(Sort.by(Sort.Direction.DESC, "id"))
+        ));
+    }
+
+    @Test
+    void naoDeveAceitarNumeroDePaginaNegativo() {
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> vendaService.listarVendasPaginadas(-1, 10)
+        );
+        assertEquals("A página não pode ser negativa.", exception.getMessage());
+        verify(vendaRepository, never()).findAll(any(PageRequest.class));
+    }
+
+    @Test
+    void naoDeveAceitarTamanhoDePaginaForaDoLimite() {
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> vendaService.listarVendasPaginadas(0, 101)
+        );
+        assertEquals("O tamanho da página deve estar entre 1 e 100.", exception.getMessage());
+        verify(vendaRepository, never()).findAll(any(PageRequest.class));
     }
 
     private VendaRequest solicitarVenda(int quantidade) {
