@@ -27,7 +27,10 @@ Este repositório utiliza doze perfis especializados do GitHub Copilot, definido
 6. CI/CD e Entrega verifica pipelines, artefatos e gates.
 7. Observabilidade define sinais, alertas e runbooks compatíveis com os serviços existentes.
 8. DevOps coordena dependências, rollback e prontidão operacional.
-9. Engenharia de Métricas valida indicadores, unidades, cardinalidade e impacto da telemetria.\n10. Engenharia de Erros classifica falhas, preserva contratos e propõe recuperação segura.\n11. Correção de Erros e Recuperação reproduz bugs, corrige causas raiz e adiciona testes de regressão.\n12. GitHub e Versionamento organiza branch, commits e Pull Request para revisão humana.
+9. Engenharia de Métricas valida indicadores, unidades, cardinalidade e impacto da telemetria.
+10. Engenharia de Erros classifica falhas, preserva contratos e propõe recuperação segura.
+11. Correção de Erros e Recuperação reproduz bugs, corrige causas raiz e adiciona testes de regressão.
+12. GitHub e Versionamento organiza branch, commits e Pull Request para revisão humana.
 
 ## Regras de segurança e colaboração
 
