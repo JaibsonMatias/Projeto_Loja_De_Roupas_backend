@@ -243,6 +243,23 @@ class VendaServiceTest {
         verify(movimentacaoEstoqueRepository, never()).saveAll(anyList());
     }
 
+    @Test
+    void naoDeveGerarResumoQuandoDataInicialForPosteriorADataFinal() {
+        java.time.LocalDateTime inicio = java.time.LocalDateTime.of(2026, 12, 10, 0, 0);
+        java.time.LocalDateTime fim = java.time.LocalDateTime.of(2026, 12, 1, 0, 0);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> vendaService.gerarResumoVendas(inicio, fim)
+        );
+
+        assertEquals(
+                "A data inicial não pode ser posterior à data final.",
+                exception.getMessage()
+        );
+        verify(vendaRepository, never()).calcularResumoVendas(any(), any());
+    }
+
     private VendaRequest solicitarVenda(int quantidade) {
         ItemVendaRequest item = new ItemVendaRequest();
         item.setProdutoId(7L);
