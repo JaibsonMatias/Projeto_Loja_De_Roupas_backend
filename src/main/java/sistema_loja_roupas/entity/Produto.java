@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Digits;
 
 
 import java.math.BigDecimal;
@@ -26,6 +27,7 @@ public class Produto {
 
     @NotNull(message = "O preço do produto é obrigatório")
     @PositiveOrZero(message = "O preço não pode ser negativo")
+    @Digits(integer = 8, fraction = 2, message = "O preço deve ter no máximo duas casas decimais")
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal preco;
 
@@ -45,6 +47,7 @@ public class Produto {
     private String categoria;
     // Preço de custo do produto
     @PositiveOrZero(message = "O preço de custo não pode ser negativo")
+    @Digits(integer = 8, fraction = 2, message = "O preço de custo deve ter no máximo duas casas decimais")
     @Column(name = "preco_custo", precision = 10, scale = 2)
     private BigDecimal precoCusto;
 
