@@ -125,6 +125,22 @@ class MovimentacaoEstoqueServiceTest {
         verify(produtoRepository, never()).save(any(Produto.class));
     }
 
+    @Test
+    void naoDevePermitirEntradaQueUltrapasseLimiteDoEstoque() {
+        produto.setQuantidadeEstoque(Integer.MAX_VALUE - 2);
+        MovimentacaoEstoqueRequest request = solicitar("ENTRADA", 3);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> movimentacaoService.registrarMovimentacao(request)
+        );
+
+        assertEquals(409, exception.getStatusCode().value());
+        assertEquals(Integer.MAX_VALUE - 2, produto.getQuantidadeEstoque());
+        verify(produtoRepository, never()).save(any(Produto.class));
+        verify(movimentacaoRepository, never()).save(any(MovimentacaoEstoque.class));
+    }
+
     private MovimentacaoEstoqueRequest solicitar(String tipo, int quantidade) {
         MovimentacaoEstoqueRequest request = new MovimentacaoEstoqueRequest();
         request.setProdutoId(7L);
