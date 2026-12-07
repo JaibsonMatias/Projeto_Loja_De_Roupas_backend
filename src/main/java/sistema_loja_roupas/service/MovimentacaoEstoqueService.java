@@ -51,7 +51,7 @@ public class MovimentacaoEstoqueService {
     public MovimentacaoEstoque registrarMovimentacao(
             MovimentacaoEstoqueRequest request) {
 
-        Produto produto = produtoRepository.findById(request.getProdutoId())
+        Produto produto = produtoRepository.buscarPorIdComBloqueio(request.getProdutoId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Produto não encontrado: " + request.getProdutoId()
