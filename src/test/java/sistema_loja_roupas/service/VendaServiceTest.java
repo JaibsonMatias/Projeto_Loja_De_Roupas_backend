@@ -142,6 +142,33 @@ class VendaServiceTest {
     }
 
     @Test
+    void naoDeveCancelarVendaQuandoDevolucaoExcederLimiteDeEstoque() {
+        Venda venda = new Venda();
+        venda.setStatus("FINALIZADA");
+        produto.setQuantidadeEstoque(Integer.MAX_VALUE - 2);
+
+        ItemVenda item = new ItemVenda();
+        item.setProduto(produto);
+        item.setQuantidade(3);
+
+        when(vendaRepository.buscarPorIdComBloqueio(15L)).thenReturn(Optional.of(venda));
+        when(itemVendaRepository.findByVendaId(15L)).thenReturn(List.of(item));
+        when(produtoRepository.buscarPorIdComBloqueio(7L)).thenReturn(Optional.of(produto));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> vendaService.cancelarVenda(15L)
+        );
+
+        assertEquals(409, exception.getStatusCode().value());
+        assertEquals(Integer.MAX_VALUE - 2, produto.getQuantidadeEstoque());
+        assertEquals("FINALIZADA", venda.getStatus());
+        verify(produtoRepository, never()).save(any(Produto.class));
+        verify(movimentacaoEstoqueRepository, never()).save(any());
+        verify(vendaRepository, never()).save(any(Venda.class));
+    }
+
+    @Test
     void naoDeveCancelarVendaMaisDeUmaVez() {
         Venda venda = new Venda();
         venda.setStatus("CANCELADA");
