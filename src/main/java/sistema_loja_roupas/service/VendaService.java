@@ -414,6 +414,12 @@ public RelatorioVendasResumoDTO gerarResumoVendas(
         LocalDateTime dataInicio,
         LocalDateTime dataFim) {
 
+    if (dataInicio != null && dataFim != null && dataInicio.isAfter(dataFim)) {
+        throw new IllegalArgumentException(
+                "A data inicial não pode ser posterior à data final."
+        );
+    }
+
     LocalDateTime inicio = dataInicio != null
             ? dataInicio
             : LocalDateTime.of(1900, 1, 1, 0, 0);
