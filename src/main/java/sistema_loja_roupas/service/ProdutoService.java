@@ -162,6 +162,14 @@ public class ProdutoService {
 
         Produto produto = buscarPorId(id);
 
+        String codigoBarras = dados.getCodigoBarras();
+        if (codigoBarras != null && !codigoBarras.isBlank()
+                && produtoRepository.existsByCodigoBarrasAndIdNot(codigoBarras, id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Já existe outro produto cadastrado com este código de barras"
+            );
+        }
         produto.setNome(dados.getNome());
         produto.setDescricao(dados.getDescricao());
         produto.setPreco(dados.getPreco());

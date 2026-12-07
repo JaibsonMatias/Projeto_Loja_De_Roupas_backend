@@ -15,6 +15,8 @@ public interface ProdutoRepository
 
     boolean existsByCodigoBarras(String codigoBarras);
 
+    boolean existsByCodigoBarrasAndIdNot(String codigoBarras, Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Produto p WHERE p.id = :id")
     Optional<Produto> buscarPorIdComBloqueio(@Param("id") Long id);
