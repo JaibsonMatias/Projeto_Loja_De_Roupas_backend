@@ -38,8 +38,23 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void loginRejeitaCredenciaisInvalidas() throws Exception {
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"admin-test\",\"password\":\"senha-incorreta\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void endpointProtegidoRecusaAcessoSemToken() throws Exception {
         mockMvc.perform(get("/produtos"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void endpointProtegidoRecusaTokenInvalido() throws Exception {
+        mockMvc.perform(get("/produtos")
+                        .header("Authorization", "Bearer token-invalido"))
                 .andExpect(status().isForbidden());
     }
 }
