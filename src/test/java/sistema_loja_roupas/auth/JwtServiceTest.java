@@ -43,9 +43,11 @@ class JwtServiceTest {
     void rejeitaTokenComAssinaturaAdulterada() {
         JwtService service = new JwtService(CHAVE_VALIDA, 3_600_000);
         String token = service.gerarToken(usuario("admin"));
-        char ultimoCaractere = token.charAt(token.length() - 1);
-        String tokenAdulterado = token.substring(0, token.length() - 1)
-                + (ultimoCaractere == 'a' ? 'b' : 'a');
+        String[] partes = token.split("\\.");
+        char primeiroCaractere = partes[2].charAt(0);
+        partes[2] = (primeiroCaractere == 'a' ? "b" : "a")
+                + partes[2].substring(1);
+        String tokenAdulterado = String.join(".", partes);
 
         assertFalse(service.tokenValido(tokenAdulterado, usuario("admin")));
     }
