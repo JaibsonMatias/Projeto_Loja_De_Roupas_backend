@@ -257,7 +257,8 @@ public class ProdutoService {
         boolean possuiVendas = itemVendaRepository.existsByProdutoId(id);
 
         if (possuiVendas) {
-            throw new IllegalStateException(
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Não é possível excluir este produto, pois ele possui histórico de vendas. " +
                             "Inative o produto para impedir novas movimentações."
             );
