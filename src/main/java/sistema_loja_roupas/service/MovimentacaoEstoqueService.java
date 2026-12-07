@@ -112,7 +112,6 @@ public class MovimentacaoEstoqueService {
                         "A quantidade informada ultrapassa o limite máximo de estoque."
                 );
             }
-
             estoquePosterior = estoqueAnterior + quantidade;
 
         } else {
