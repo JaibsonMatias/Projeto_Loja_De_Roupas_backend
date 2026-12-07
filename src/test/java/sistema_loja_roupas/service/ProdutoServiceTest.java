@@ -57,6 +57,49 @@ class ProdutoServiceTest {
         ReflectionTestUtils.setField(produtoExistente, "id", 10L);
     }
 
+
+    @Test
+    void deveRejeitarPrecoComMaisDeDuasCasasDecimais() {
+        Produto dados = new Produto();
+        dados.setPreco(new java.math.BigDecimal("12.345"));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> produtoService.cadastrar(dados)
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        verify(produtoRepository, never()).save(any(Produto.class));
+    }
+
+    @Test
+    void deveRejeitarPrecoDeCustoAcimaDaPrecisaoDoBanco() {
+        Produto dados = new Produto();
+        dados.setPreco(new java.math.BigDecimal("12.50"));
+        dados.setPrecoCusto(new java.math.BigDecimal("123456789.00"));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> produtoService.cadastrar(dados)
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        verify(produtoRepository, never()).save(any(Produto.class));
+    }
+
+    @Test
+    void deveAceitarValorComZerosFinaisAlemDeDuasCasas() {
+        Produto dados = new Produto();
+        dados.setPreco(new java.math.BigDecimal("12.500"));
+        when(produtoRepository.save(any(Produto.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Produto salvo = produtoService.cadastrar(dados);
+
+        assertEquals(new java.math.BigDecimal("12.500"), salvo.getPreco());
+        verify(produtoRepository).save(dados);
+    }
+
     @Test
     void deveRejeitarCodigoDeBarrasJaUtilizadoPorOutroProduto() {
         Produto dados = new Produto();
