@@ -1,6 +1,6 @@
 # Agentes de engenharia
 
-Este repositório utiliza onze perfis especializados do GitHub Copilot, definidos em `.github/agents/`. São instruções para sessões de agente; não são processos autônomos em segundo plano nem executam ações sem uma sessão, ferramentas e permissões disponíveis.
+Este repositório utiliza doze perfis especializados do GitHub Copilot, definidos em `.github/agents/`. São instruções para sessões de agente; não são processos autônomos em segundo plano nem executam ações sem uma sessão, ferramentas e permissões disponíveis.
 
 | Perfil | Responsabilidade |
 | --- | --- |
@@ -15,6 +15,7 @@ Este repositório utiliza onze perfis especializados do GitHub Copilot, definido
 | Observabilidade e SRE | Prometheus, Grafana, Datadog, logs, traces, alertas e confiabilidade |
 | Engenharia de Métricas | Instrumentação e validação de métricas técnicas e de negócio |
 | Engenharia de Erros | Diagnóstico, contratos de erro, resiliência e recuperação segura |
+| Correção de Erros e Recuperação | Reproduzir bugs, corrigir causas raiz, tratar falhas e prevenir regressões |
 
 ## Fluxo de trabalho
 
@@ -26,7 +27,7 @@ Este repositório utiliza onze perfis especializados do GitHub Copilot, definido
 6. CI/CD e Entrega verifica pipelines, artefatos e gates.
 7. Observabilidade define sinais, alertas e runbooks compatíveis com os serviços existentes.
 8. DevOps coordena dependências, rollback e prontidão operacional.
-9. Engenharia de Métricas valida indicadores, unidades, cardinalidade e impacto da telemetria.\n10. Engenharia de Erros classifica falhas, preserva contratos e propõe recuperação segura.\n11. GitHub e Versionamento organiza branch, commits e Pull Request para revisão humana.
+9. Engenharia de Métricas valida indicadores, unidades, cardinalidade e impacto da telemetria.\n10. Engenharia de Erros classifica falhas, preserva contratos e propõe recuperação segura.\n11. Correção de Erros e Recuperação reproduz bugs, corrige causas raiz e adiciona testes de regressão.\n12. GitHub e Versionamento organiza branch, commits e Pull Request para revisão humana.
 
 ## Regras de segurança e colaboração
 
