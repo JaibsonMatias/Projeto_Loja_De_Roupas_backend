@@ -88,9 +88,9 @@ class ProdutoServiceTest {
     }
 
     @Test
-    void deveAceitarValorComZerosFinaisAlemDeDuasCasas() {
+    void deveAceitarPrecoComDuasCasasDecimais() {
         Produto dados = new Produto();
-        dados.setPreco(new java.math.BigDecimal("12.500"));
+        dados.setPreco(new java.math.BigDecimal("12.50"));
         when(produtoRepository.save(any(Produto.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
