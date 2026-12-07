@@ -96,7 +96,7 @@ class ProdutoServiceTest {
 
         Produto salvo = produtoService.cadastrar(dados);
 
-        assertEquals(new java.math.BigDecimal("12.500"), salvo.getPreco());
+        assertEquals(new java.math.BigDecimal("12.50"), salvo.getPreco());
         verify(produtoRepository).save(dados);
     }
 
