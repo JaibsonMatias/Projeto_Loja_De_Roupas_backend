@@ -42,7 +42,7 @@ jobs:
         id: findings
         shell: bash
         run: |
-          if grep -Eiq '^SEVERITY: (CRITICAL|HIGH|MEDIUM); then
+          if grep -Eq "SEVERITY: (CRITICAL|HIGH|MEDIUM)" ai-review.md; then
             echo "found=true" >> "$GITHUB_OUTPUT"
             cat ai-review.md >> "$GITHUB_STEP_SUMMARY"
           else
