@@ -1,0 +1,62 @@
+import unittest
+from unittest.mock import Mock
+
+from github_repository_monitor import load_state, monitor
+
+
+class MonitorTests(unittest.TestCase):
+    def setUp(self):
+        self.client = Mock()
+        self.client.list_repositories.return_value = [
+            {
+                "full_name": "owner/project",
+                "pushed_at": "2026-12-07T12:00:00Z",
+                "default_branch": "main",
+                "archived": False,
+            }
+        ]
+
+    def test_first_run_only_creates_baseline(self):
+        updated, count = monitor(self.client, "owner", {})
+        self.assertEqual(updated["owner/project"], "2026-12-07T12:00:00Z")
+        self.assertEqual(count, 0)
+        self.client.list_workflows.assert_not_called()
+
+    def test_unchanged_repository_is_ignored(self):
+        state = {"owner/project": "2026-12-07T12:00:00Z"}
+        updated, count = monitor(self.client, "owner", state)
+        self.assertEqual(updated, state)
+        self.assertEqual(count, 0)
+        self.client.list_workflows.assert_not_called()
+
+    def test_changed_repository_dispatches_matching_manual_workflow(self):
+        self.client.list_workflows.return_value = [
+            {"id": 42, "name": "Quality", "path": ".github/workflows/quality.yml", "state": "active"},
+            {"id": 43, "name": "Deploy", "path": ".github/workflows/deploy.yml", "state": "active"},
+        ]
+        self.client.workflow_supports_dispatch.side_effect = [True]
+        state = {"owner/project": "2026-12-06T12:00:00Z"}
+        updated, count = monitor(self.client, "owner", state)
+        self.assertEqual(count, 1)
+        self.client.dispatch.assert_called_once_with("owner/project", 42, "main")
+        self.assertEqual(updated["owner/project"], "2026-12-07T12:00:00Z")
+
+    def test_archived_repositories_are_ignored(self):
+        self.client.list_repositories.return_value[0]["archived"] = True
+        updated, count = monitor(self.client, "owner", {})
+        self.assertEqual(updated, {})
+        self.assertEqual(count, 0)
+
+    def test_load_state_rejects_non_object_json(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory:
+            state_file = Path(directory) / "state.json"
+            state_file.write_text("[]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_state(state_file)
+
+
+if __name__ == "__main__":
+    unittest.main()
