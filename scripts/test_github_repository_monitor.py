@@ -41,6 +41,17 @@ class MonitorTests(unittest.TestCase):
         self.client.dispatch.assert_called_once_with("owner/project", 42, "main")
         self.assertEqual(updated["owner/project"], "2026-12-07T12:00:00Z")
 
+    def test_new_repository_after_baseline_dispatches_workflows(self):
+        self.client.list_workflows.return_value = [
+            {"id": 42, "name": "Quality", "path": ".github/workflows/quality.yml", "state": "active"}
+        ]
+        self.client.workflow_supports_dispatch.return_value = True
+        state = {"owner/older": "2026-12-06T12:00:00Z"}
+        updated, count = monitor(self.client, "owner", state)
+        self.assertEqual(count, 1)
+        self.client.dispatch.assert_called_once_with("owner/project", 42, "main")
+        self.assertIn("owner/project", updated)
+
     def test_archived_repositories_are_ignored(self):
         self.client.list_repositories.return_value[0]["archived"] = True
         updated, count = monitor(self.client, "owner", {})
