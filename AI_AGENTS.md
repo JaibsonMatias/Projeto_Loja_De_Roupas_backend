@@ -42,7 +42,7 @@ Este repositório utiliza doze perfis especializados do GitHub Copilot, definido
 - Não duplicar workflows existentes; os pipelines atuais em `.github/workflows/` continuam sendo a referência.
 - Relatar comandos realmente executados e resultados observados.
 - Mudanças que exijam rotação de segredos, permissões administrativas, credenciais cloud ou configuração de produção devem ser encaminhadas para intervenção humana.
-- Perfis de agente não equivalem a serviços autônomos: automações recorrentes exigem workflows, runners, credenciais e gatilhos configurados separadamente.
+- Os perfis especializados são instruções, não serviços autônomos. O workflow `.github/workflows/ai-agent-review.yml` executa uma revisão de código somente leitura com GitHub Copilot CLI quando acionado pelo monitor ou manualmente. Automações adicionais exigem workflows, runners, credenciais e gatilhos configurados separadamente.
 
 ## CI e testes
 
