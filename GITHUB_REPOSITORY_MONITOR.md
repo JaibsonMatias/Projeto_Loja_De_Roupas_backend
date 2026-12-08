@@ -53,3 +53,8 @@ Files in `.github/agents/` are agent instructions, not executable GitHub Actions
 - New repositories are recorded when first observed. Their workflows are dispatched on a later push, after the token can access them and they have eligible workflows.
 - The cache is used as lightweight state storage. If it expires or is cleared, the monitor establishes a new baseline.
 - GitHub Actions schedules can be delayed during high load. The monitor is periodic, not a real-time webhook receiver.
+
+
+## AI agent review
+
+The repository also includes `.github/workflows/ai-agent-review.yml`. The repository monitor can dispatch it after detecting a push because its name matches the agent workflow filter and it declares `workflow_dispatch`. It runs GitHub Copilot CLI with the built-in `GITHUB_TOKEN` and the `copilot-requests: write` permission, then publishes a read-only review in the Actions run summary. It does not edit code, create branches, open or merge pull requests, or deploy. Copilot CLI availability and any organization policy restrictions still apply. See the [GitHub documentation](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli-in-actions).
