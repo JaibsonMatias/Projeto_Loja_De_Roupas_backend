@@ -154,7 +154,8 @@ async function verifySignature(rawBody, signature, secret) {
 }
 
 function eventIsActionable(event, payload) {
-  if (event === "push" || event === "create" || event === "delete") return true;
+  // Branch/tag lifecycle events are intentionally ignored; their subsequent push is what should run checks.
+  if (event === "push") return true;
   if (event === "pull_request") {
     return ["opened", "reopened", "synchronize", "ready_for_review"].includes(payload.action);
   }
