@@ -22,6 +22,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Test GitHub repository monitor
+        run: python -m unittest discover -s scripts -p 'test_github_repository_monitor.py' -v
+
       - name: Setup Java
         uses: actions/setup-java@v6
         with:
