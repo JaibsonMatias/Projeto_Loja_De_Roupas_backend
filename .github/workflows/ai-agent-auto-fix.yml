@@ -76,6 +76,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set -o pipefail
           copilot -p 'Read ai-review.md and address only actionable critical, high, or medium findings that are directly evidenced in the report. Work only in src/main/java/** and src/test/java/**. Do not modify authentication, authorization, security configuration, secrets, CI workflows, build/dependency files, database migrations, deployment or infrastructure files. Do not weaken validation, tests, or security controls. Make the smallest safe correction and add or update a regression test. Run the focused tests and then mvn -B verify if feasible. If a finding cannot be safely fixed within these boundaries, leave the code unchanged and explain why in the final response. Do not commit, push, create pull requests, merge, deploy, or access external systems.' \
             --silent \
             --no-ask-user \
