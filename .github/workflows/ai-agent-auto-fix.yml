@@ -1,0 +1,134 @@
+name: AI Agent Auto Fix
+
+on:
+  workflow_run:
+    workflows:
+      - AI Agent Review
+    types:
+      - completed
+
+permissions:
+  actions: read
+  contents: write
+  copilot-requests: write
+  pull-requests: write
+
+concurrency:
+  group: ai-agent-auto-fix-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  prepare-fix:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout reviewed commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Download AI review report
+        uses: actions/download-artifact@v7
+        with:
+          name: ai-agent-review-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Check actionable findings
+        id: findings
+        shell: bash
+        run: |
+          if grep -Eiq '(critical|high|medium)' ai-review.md; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            cat ai-review.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "Nenhum achado de severidade crítica, alta ou média. Nenhuma correção automática necessária." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Set up Java
+        if: steps.findings.outputs.found == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Install GitHub Copilot CLI
+        if: steps.findings.outputs.found == 'true'
+        run: npm install --global @github/copilot
+
+      - name: Create isolated repair branch
+        if: steps.findings.outputs.found == 'true'
+        id: branch
+        shell: bash
+        run: |
+          BRANCH="automation/ai-fix-${GITHUB_RUN_ID}"
+          git switch -c "$BRANCH"
+          echo "name=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Apply bounded code and test fixes
+        if: steps.findings.outputs.found == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          copilot -p 'Read ai-review.md and address only actionable critical, high, or medium findings that are directly evidenced in the report. Work only in src/main/java/** and src/test/java/**. Do not modify authentication, authorization, security configuration, secrets, CI workflows, build/dependency files, database migrations, deployment or infrastructure files. Do not weaken validation, tests, or security controls. Make the smallest safe correction and add or update a regression test. Run the focused tests and then mvn -B verify if feasible. If a finding cannot be safely fixed within these boundaries, leave the code unchanged and explain why in the final response. Do not commit, push, create pull requests, merge, deploy, or access external systems.' \
+            --silent \
+            --no-ask-user \
+            --available-tools='bash,edit,view,grep,glob' \
+            --allow-tool='write' \
+            --allow-tool='shell(mvn:*)' \
+            --allow-tool='shell(git show:*)' \
+            --allow-tool='shell(git diff:*)' \
+            --allow-tool='shell(git status:*)' \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Enforce allowed change scope
+        if: steps.findings.outputs.found == 'true'
+        shell: bash
+        run: |
+          git status --short
+          if git diff --name-only | grep -Ev '^(src/main/java/|src/test/java/)' ; then
+            echo "Alteração fora do escopo permitido; PR bloqueada." >&2
+            exit 1
+          fi
+
+      - name: Run full backend verification
+        if: steps.findings.outputs.found == 'true' && steps.branch.outputs.name != ''
+        env:
+          APP_JWT_SECRET: ${{ secrets.APP_JWT_SECRET }}
+          APP_ADMIN_PASSWORD_HASH: ${{ secrets.APP_ADMIN_PASSWORD_HASH }}
+        run: mvn -B verify
+
+      - name: Commit and push repair branch
+        if: steps.findings.outputs.found == 'true' && steps.branch.outputs.name != ''
+        id: changes
+        shell: bash
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Nenhuma alteração de código foi produzida; PR não criada." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/main/java src/test/java
+          git commit -m "fix: apply bounded AI review corrections"
+          git push origin "${{ steps.branch.outputs.name }}"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Open draft pull request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr create \
+            --draft \
+            --base main \
+            --head "${{ steps.branch.outputs.name }}" \
+            --title "fix: correções propostas pelo agente de IA" \
+            --body "## Origem\nCorreções preparadas após a revisão automática do Copilot.\n\n## Relatório\nConsulte o artefato `ai-agent-review-report` na execução de revisão que acionou este workflow.\n\n## Segurança\n- Branch isolada; nenhuma alteração direta em `main`.\n- Escopo limitado a código e testes Java.\n- Verificação `mvn -B verify` executada antes da abertura.\n- Pull Request em rascunho para revisão humana.\n- Nenhum merge ou deploy automático."
