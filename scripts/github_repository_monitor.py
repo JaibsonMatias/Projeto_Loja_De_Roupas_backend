@@ -62,7 +62,7 @@ class GitHubClient:
             query = urllib.parse.urlencode(
                 {"type": "owner", "per_page": 100, "page": page, "sort": "pushed"}
             )
-            batch = self.request("GET", f"/users/{owner}/repos?{query}")
+            batch = self.request("GET", f"/installation/repositories?{query}")
             if not batch:
                 break
             repositories.extend(batch)
@@ -119,7 +119,10 @@ def monitor(client: GitHubClient, owner: str, state: dict[str, str]) -> tuple[di
     updated = dict(state)
     dispatch_count = 0
 
+    initial_scan = not state
     for repository in repositories:
+        if repository.get("owner", {}).get("login", owner).lower() != owner.lower():
+            continue
         if repository.get("archived") or repository.get("disabled"):
             continue
         full_name = repository.get("full_name")
@@ -131,12 +134,13 @@ def monitor(client: GitHubClient, owner: str, state: dict[str, str]) -> tuple[di
         previous_push = state.get(full_name)
         if previous_push == pushed_at:
             continue
-        if previous_push is None:
+        if previous_push is None and initial_scan:
             print(f"Baseline registered: {full_name}")
             updated[full_name] = pushed_at
             continue
 
-        print(f"Change detected: {full_name} ({previous_push} -> {pushed_at})")
+        change_kind = "New repository" if previous_push is None else "Change detected"
+        print(f"{change_kind}: {full_name} ({previous_push or 'not previously seen'} -> {pushed_at})")
         for workflow in client.list_workflows(full_name):
             if workflow.get("state") != "active":
                 continue
