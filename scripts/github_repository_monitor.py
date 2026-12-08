@@ -60,10 +60,10 @@ class GitHubClient:
         page = 1
         while True:
             query = urllib.parse.urlencode(
-                {"type": "owner", "per_page": 100, "page": page, "sort": "pushed"}
+                {"visibility": "all", "affiliation": "owner", "per_page": 100, "page": page, "sort": "pushed"}
             )
-            result = self.request("GET", f"/installation/repositories?{query}")
-            batch = result.get("repositories", [])
+            result = self.request("GET", f"/user/repos?{query}")
+            batch = result if isinstance(result, list) else []
             if not batch:
                 break
             repositories.extend(batch)
