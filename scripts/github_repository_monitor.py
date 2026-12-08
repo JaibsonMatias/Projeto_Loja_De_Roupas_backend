@@ -62,7 +62,8 @@ class GitHubClient:
             query = urllib.parse.urlencode(
                 {"type": "owner", "per_page": 100, "page": page, "sort": "pushed"}
             )
-            batch = self.request("GET", f"/installation/repositories?{query}")
+            result = self.request("GET", f"/installation/repositories?{query}")
+            batch = result.get("repositories", [])
             if not batch:
                 break
             repositories.extend(batch)
