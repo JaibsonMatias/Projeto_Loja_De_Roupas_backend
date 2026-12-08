@@ -1,0 +1,175 @@
+const OWNER = "JaibsonMatias";
+const CENTRAL_REPO = "Projeto_Loja_De_Roupas_backend";
+const ROUTER_WORKFLOW = "github-webhook-event.yml";
+const ROUTER_BRANCH = "main";
+
+function bytesToHex(bytes) {
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function base64url(input) {
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(input);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+function pemToArrayBuffer(pem) {
+  const body = pem.replace(/-----BEGIN PRIVATE KEY-----/g, "").replace(/-----END PRIVATE KEY-----/g, "").replace(/\s/g, "");
+  const binary = atob(body);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function createAppJwt(env) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claims = base64url(JSON.stringify({
+    iat: now - 60,
+    exp: now + 8 * 60,
+    iss: env.GITHUB_APP_ID
+  }));
+  const unsigned = header + "." + claims;
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    pemToArrayBuffer(env.GITHUB_APP_PRIVATE_KEY),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+  return unsigned + "." + base64url(signature);
+}
+
+async function githubRequest(path, token, method = "GET", body) {
+  const response = await fetch("https://api.github.com" + path, {
+    method,
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json"
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error("GitHub API " + method + " " + path + " returned " + response.status + ": " + text.slice(0, 500));
+  return text ? JSON.parse(text) : null;
+}
+
+async function createInstallationToken(env, repository) {
+  const jwt = await createAppJwt(env);
+  const installation = await githubRequest(
+    "/repos/" + repository + "/installation",
+    jwt
+  );
+  const tokenData = await githubRequest(
+    "/app/installations/" + installation.id + "/access_tokens",
+    jwt,
+    "POST",
+    {
+      repositories: [CENTRAL_REPO],
+      permissions: { actions: "write" }
+    }
+  );
+  return tokenData.token;
+}
+
+async function verifySignature(rawBody, signature, secret) {
+  if (!signature || !signature.startsWith("sha256=")) return false;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
+  const expected = "sha256=" + bytesToHex(digest);
+  if (expected.length !== signature.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < expected.length; i++) mismatch |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
+  return mismatch === 0;
+}
+
+function eventIsActionable(event, payload) {
+  if (event === "push" || event === "create" || event === "delete") return true;
+  if (event === "pull_request") {
+    return ["opened", "reopened", "synchronize", "ready_for_review"].includes(payload.action);
+  }
+  if (event === "repository") {
+    return ["created", "renamed", "publicized", "transferred"].includes(payload.action);
+  }
+  return false;
+}
+
+function eventRef(event, payload) {
+  if (event === "push" && typeof payload.ref === "string") {
+    return payload.ref.replace(/^refs\/heads\//, "");
+  }
+  return payload.repository?.default_branch || ROUTER_BRANCH;
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+    if (!env.GITHUB_WEBHOOK_SECRET) return new Response("Webhook secret not configured", { status: 500 });
+
+    const rawBody = await request.text();
+    const signature = request.headers.get("X-Hub-Signature-256");
+    const valid = await verifySignature(rawBody, signature, env.GITHUB_WEBHOOK_SECRET);
+    if (!valid) return new Response("Signature verification failed", { status: 401 });
+
+    let payload;
+    try {
+      payload = JSON.parse(rawBody);
+    } catch {
+      return new Response("Invalid JSON", { status: 400 });
+    }
+
+    const event = request.headers.get("X-GitHub-Event") || "unknown";
+    const delivery = request.headers.get("X-GitHub-Delivery") || "unknown";
+
+    if (event === "ping") {
+      return Response.json({ message: "GitHub webhook connected successfully" }, { status: 200 });
+    }
+
+    const repository = payload.repository?.full_name;
+    if (!repository || repository.split("/")[0].toLowerCase() !== OWNER.toLowerCase()) {
+      return Response.json({ message: "Repository ignored", repository: repository || null }, { status: 202 });
+    }
+    if (!eventIsActionable(event, payload)) {
+      return Response.json({ message: "Event accepted but not routed", event, delivery }, { status: 202 });
+    }
+    if (!env.GITHUB_APP_ID || !env.GITHUB_APP_PRIVATE_KEY) {
+      return new Response("GitHub App credentials are not configured in Worker secrets", { status: 500 });
+    }
+
+    try {
+      const installationToken = await createInstallationToken(env, repository);
+      const inputs = {
+        repository,
+        event,
+        action: payload.action || "",
+        ref: eventRef(event, payload),
+        delivery
+      };
+      await githubRequest(
+        "/repos/" + OWNER + "/" + CENTRAL_REPO + "/actions/workflows/" + ROUTER_WORKFLOW + "/dispatches",
+        installationToken,
+        "POST",
+        { ref: ROUTER_BRANCH, inputs }
+      );
+      return Response.json(
+        { message: "Webhook verified and router workflow dispatched", event, repository, delivery },
+        { status: 202 }
+      );
+    } catch (error) {
+      return Response.json(
+        { message: "Webhook verified, but workflow dispatch failed", error: String(error).slice(0, 700), event, repository, delivery },
+        { status: 502 }
+      );
+    }
+  }
+};
