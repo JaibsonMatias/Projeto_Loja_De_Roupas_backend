@@ -173,6 +173,12 @@ function eventRef(event, payload) {
 
 export default {
   async fetch(request, env) {
+    if (request.method === "GET" && new URL(request.url).pathname === "/") {
+      return new Response("GitHub Repository Monitor está ativo. Aguardando eventos do GitHub.", {
+        status: 200,
+        headers: { "content-type": "text/plain; charset=utf-8" }
+      });
+    }
     if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
     if (!env.GITHUB_WEBHOOK_SECRET) return new Response("Webhook secret not configured", { status: 500 });
 
