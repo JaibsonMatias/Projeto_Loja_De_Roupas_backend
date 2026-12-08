@@ -60,7 +60,13 @@ class GitHubClient:
         page = 1
         while True:
             query = urllib.parse.urlencode(
-                {"visibility": "all", "affiliation": "owner", "per_page": 100, "page": page, "sort": "pushed"}
+                {
+                    "visibility": "all",
+                    "affiliation": "owner",
+                    "per_page": 100,
+                    "page": page,
+                    "sort": "pushed",
+                }
             )
             result = self.request("GET", f"/user/repos?{query}")
             batch = result if isinstance(result, list) else []
@@ -73,8 +79,21 @@ class GitHubClient:
         return repositories
 
     def list_workflows(self, full_name: str) -> list[dict[str, Any]]:
-        result = self.request("GET", f"/repos/{full_name}/actions/workflows?per_page=100")
-        return result.get("workflows", [])
+        workflows: list[dict[str, Any]] = []
+        page = 1
+        while True:
+            query = urllib.parse.urlencode({"per_page": 100, "page": page})
+            result = self.request(
+                "GET", f"/repos/{full_name}/actions/workflows?{query}"
+            )
+            batch = result.get("workflows", []) if isinstance(result, dict) else []
+            if not batch:
+                break
+            workflows.extend(batch)
+            if len(batch) < 100:
+                break
+            page += 1
+        return workflows
 
     def workflow_supports_dispatch(self, full_name: str, path: str, ref: str) -> bool:
         encoded_path = urllib.parse.quote(path, safe="/")
