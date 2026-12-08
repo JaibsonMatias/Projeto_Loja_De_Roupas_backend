@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Dispatch eligible repository workflows for a verified GitHub webhook event."""
+"""Dispatch eligible workflows for verified GitHub webhook events."""
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -17,6 +18,41 @@ OWNER = os.environ.get("GITHUB_OWNER", "JaibsonMatias")
 TOKEN = os.environ.get("GH_MONITOR_TOKEN", "")
 ELIGIBLE = re.compile(r"(quality|ci|test|security|agent|orchestrat|build|devops|audit)", re.I)
 SKIP_PATHS = {".github/workflows/github-webhook-event.yml"}
+BOOTSTRAP_PATH = ".github/workflows/repository-audit.yml"
+BOOTSTRAP_WORKFLOW = """name: Repository audit
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check patch formatting
+        run: git diff-tree --check --root --no-commit-id -r HEAD
+
+      - name: Record repository files
+        run: |
+          mkdir -p audit
+          git ls-files | tee audit/tracked-files.txt
+
+      - name: Upload audit evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: repository-audit-${{ github.run_id }}
+          path: audit/tracked-files.txt
+          retention-days: 14
+"""
 
 
 class GitHubError(RuntimeError):
@@ -56,12 +92,42 @@ def branch_exists(full_name: str, ref: str) -> bool:
         raise
 
 
+def bootstrap_repository(full_name: str, repository: dict[str, Any]) -> bool:
+    default_branch = str(repository.get("default_branch") or "")
+    has_branch = bool(default_branch and branch_exists(full_name, default_branch))
+    query = urllib.parse.urlencode({"ref": default_branch}) if has_branch else ""
+    encoded_path = urllib.parse.quote(BOOTSTRAP_PATH, safe="/")
+    contents_path = f"/repos/{full_name}/contents/{encoded_path}"
+    if query:
+        contents_path += f"?{query}"
+
+    try:
+        request("GET", contents_path)
+        print(f"Inicialização ignorada: {BOOTSTRAP_PATH} já existe em {full_name}.")
+        return False
+    except GitHubError as exc:
+        if "HTTP 404" not in str(exc):
+            raise
+
+    payload: dict[str, Any] = {
+        "message": "ci: add default repository audit workflow",
+        "content": base64.b64encode(BOOTSTRAP_WORKFLOW.encode("utf-8")).decode("ascii"),
+    }
+    if has_branch:
+        payload["branch"] = default_branch
+
+    request("PUT", contents_path.split("?", 1)[0], payload)
+    print(
+        f"Repositório inicializado: {full_name}; workflow={BOOTSTRAP_PATH}; "
+        f"branch={default_branch or 'primeiro commit'}."
+    )
+    return True
+
+
 def supports_dispatch(full_name: str, path: str, ref: str) -> bool:
     encoded = urllib.parse.quote(path, safe="/")
     query = urllib.parse.urlencode({"ref": ref})
     result = request("GET", f"/repos/{full_name}/contents/{encoded}?{query}")
-    import base64
-
     if not isinstance(result, dict) or result.get("encoding") != "base64":
         return False
     try:
@@ -95,6 +161,15 @@ def main() -> int:
     if repository.get("archived") or repository.get("disabled"):
         print(f"Repositório arquivado ou desativado: {full_name}")
         return 0
+
+    if event == "repository" and action == "created":
+        if bootstrap_repository(full_name, repository):
+            print(
+                f"Evento processado: event={event}, action={action}, "
+                f"delivery={delivery or 'n/a'}, repository={full_name}, "
+                "bootstrap=created; o push do primeiro commit iniciará a auditoria."
+            )
+            return 0
 
     target_ref = ref
     if not target_ref:
