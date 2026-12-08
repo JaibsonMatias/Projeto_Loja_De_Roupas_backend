@@ -34,4 +34,13 @@ jobs:
             --no-ask-user \
             --allow-tool='shell(git show:*)' \
             --allow-tool='shell(git diff:*)' \
-            | tee -a "$GITHUB_STEP_SUMMARY"
+            | tee ai-review.md | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload review report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-agent-review-report
+          path: ai-review.md
+          if-no-files-found: warn
+          retention-days: 7
