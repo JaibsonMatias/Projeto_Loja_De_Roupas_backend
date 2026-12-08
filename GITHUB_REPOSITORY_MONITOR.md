@@ -4,13 +4,13 @@ This repository includes a scheduled monitor that checks repositories owned by t
 
 ## What it does
 
-- Lists repositories visible to the authenticated GitHub account, including private repositories allowed by the token.
+- Lists repositories visible to the authenticated GitHub account, including private repositories allowed by the token, using paginated API requests.
 - Ignores repositories owned by other accounts, archived repositories, and disabled repositories.
 - Establishes a baseline on its first run; it does not trigger every workflow on every repository during initial setup.
 - Detects new repositories and later pushes to existing repositories.
-- Dispatches active workflows whose name or path indicates quality, CI, tests, security, agents, orchestration, build, or DevOps, but only when the workflow declares `workflow_dispatch`.
+- Lists workflows across all API pages, then dispatches active workflows whose name or path indicates quality, CI, tests, security, agents, orchestration, build, or DevOps, but only when the workflow declares `workflow_dispatch`.
 - Persists monitoring state in GitHub Actions cache.
-- Runs unit tests for the monitoring logic.
+- Runs unit tests for the monitoring logic, including multi-page workflow discovery.
 
 ## Required Personal Access Token
 
@@ -53,7 +53,6 @@ Files in `.github/agents/` are agent instructions, not executable GitHub Actions
 - New repositories are recorded when first observed. Their workflows are dispatched on a later push, after the token can access them and they have eligible workflows.
 - The cache is used as lightweight state storage. If it expires or is cleared, the monitor establishes a new baseline.
 - GitHub Actions schedules can be delayed during high load. The monitor is periodic, not a real-time webhook receiver.
-
 
 ## AI agent review
 
