@@ -45,6 +45,17 @@ def request(method: str, path: str, payload: dict[str, Any] | None = None) -> An
         raise GitHubError(f"GitHub API {method} {path}: HTTP {exc.code}: {details}") from exc
 
 
+def branch_exists(full_name: str, ref: str) -> bool:
+    encoded_ref = urllib.parse.quote(ref, safe="")
+    try:
+        request("GET", f"/repos/{full_name}/branches/{encoded_ref}")
+        return True
+    except GitHubError as exc:
+        if "HTTP 404" in str(exc):
+            return False
+        raise
+
+
 def supports_dispatch(full_name: str, path: str, ref: str) -> bool:
     encoded = urllib.parse.quote(path, safe="/")
     query = urllib.parse.urlencode({"ref": ref})
@@ -93,6 +104,14 @@ def main() -> int:
     if not target_ref:
         print(f"Sem branch de destino para {full_name}; nenhum workflow acionado.")
         return 0
+
+    if not branch_exists(full_name, target_ref):
+        default_branch = repository.get("default_branch") or ""
+        if not default_branch or default_branch == target_ref:
+            print(f"A branch '{target_ref}' não existe e não há branch padrão válida; nenhum workflow acionado.")
+            return 0
+        print(f"A branch '{target_ref}' não existe mais; usando a branch padrão '{default_branch}'.")
+        target_ref = default_branch
 
     page = 1
     dispatched = 0
