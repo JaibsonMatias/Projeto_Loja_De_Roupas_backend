@@ -99,10 +99,15 @@ jobs:
 
       - name: Run full backend verification
         if: steps.findings.outputs.found == 'true' && steps.branch.outputs.name != ''
+        run: |
+          export APP_JWT_SECRET="$(openssl rand -hex 32)"
+          export APP_ADMIN_PASSWORD_HASH='{noop}ci'
+          mvn -B verify
         env:
-          APP_JWT_SECRET: ${{ secrets.APP_JWT_SECRET }}
-          APP_ADMIN_PASSWORD_HASH: ${{ secrets.APP_ADMIN_PASSWORD_HASH }}
-        run: mvn -B verify
+          DB_URL: jdbc:postgresql://localhost:5432/sistema_loja_roupas
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          APP_ADMIN_USERNAME: deploy-check
 
       - name: Commit and push repair branch
         if: steps.findings.outputs.found == 'true' && steps.branch.outputs.name != ''
