@@ -51,16 +51,11 @@ jobs:
       - name: Validate Docker Compose configuration
         run: docker compose --env-file docker.env.example config --quiet
 
+      - name: Test AI agent profile validator
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
       - name: Validate AI agent profiles
-        shell: bash
-        run: |
-          test -f AI_AGENTS.md
-          test "$(find .github/agents -maxdepth 1 -type f -name '*.agent.md' | wc -l)" -eq 12
-          for file in .github/agents/*.agent.md; do
-            test -s "$file"
-            head -n 1 "$file" | grep -qx -- '---'
-            awk 'NR > 1 && /^---$/ { found = 1; exit } END { exit !found }' "$file"
-          done
+        run: python3 scripts/validate_agent_profiles.py
 
       - name: Setup kubectl
         uses: azure/setup-kubectl@v5
