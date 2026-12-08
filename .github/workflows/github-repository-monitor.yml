@@ -20,16 +20,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Create GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ secrets.MONITOR_APP_ID }}
-          private-key: ${{ secrets.MONITOR_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          permission-contents: read
-          permission-actions: write
-
       - name: Restore monitor state
         uses: actions/cache/restore@v4
         with:
@@ -49,7 +39,7 @@ jobs:
       - name: Monitor repositories and dispatch workflows
         env:
           GITHUB_OWNER: ${{ github.repository_owner }}
-          GH_MONITOR_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_MONITOR_TOKEN: ${{ secrets.GH_MONITOR_TOKEN }}
         run: python scripts/github_repository_monitor.py
 
       - name: Save monitor state
