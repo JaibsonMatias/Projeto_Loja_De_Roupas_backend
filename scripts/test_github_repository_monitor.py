@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
-from github_repository_monitor import load_state, monitor
+from github_repository_monitor import GitHubClient, load_state, monitor
 
 
 class MonitorTests(unittest.TestCase):
@@ -57,6 +57,34 @@ class MonitorTests(unittest.TestCase):
         updated, count = monitor(self.client, "owner", {})
         self.assertEqual(updated, {})
         self.assertEqual(count, 0)
+
+    def test_list_workflows_fetches_all_pages(self):
+        client = GitHubClient("token")
+        first_page = [{"id": item} for item in range(100)]
+        second_page = [{"id": 100}, {"id": 101}]
+        client.request = Mock(
+            side_effect=[
+                {"workflows": first_page},
+                {"workflows": second_page},
+            ]
+        )
+
+        workflows = client.list_workflows("owner/project")
+
+        self.assertEqual(len(workflows), 102)
+        self.assertEqual(workflows[-1]["id"], 101)
+        self.assertEqual(client.request.call_count, 2)
+        self.assertIn("page=1", client.request.call_args_list[0].args[1])
+        self.assertIn("page=2", client.request.call_args_list[1].args[1])
+
+    def test_list_workflows_stops_after_short_page(self):
+        client = GitHubClient("token")
+        client.request = Mock(return_value={"workflows": [{"id": 1}]})
+
+        workflows = client.list_workflows("owner/project")
+
+        self.assertEqual(workflows, [{"id": 1}])
+        client.request.assert_called_once()
 
     def test_load_state_rejects_non_object_json(self):
         from pathlib import Path
