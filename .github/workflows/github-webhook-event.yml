@@ -1,0 +1,56 @@
+name: GitHub webhook event router
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Full repository name (owner/repo)
+        required: true
+        type: string
+      event:
+        description: GitHub webhook event name
+        required: true
+        type: string
+      action:
+        description: Event action, when present
+        required: false
+        type: string
+      ref:
+        description: Branch or ref associated with the event
+        required: false
+        type: string
+      delivery:
+        description: GitHub X-GitHub-Delivery identifier
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-webhook-event-${{ inputs.delivery }}
+  cancel-in-progress: false
+
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Dispatch eligible workflows in the changed repository
+        env:
+          GITHUB_OWNER: ${{ github.repository_owner }}
+          GH_MONITOR_TOKEN: ${{ secrets.GH_MONITOR_TOKEN }}
+          EVENT_REPOSITORY: ${{ inputs.repository }}
+          EVENT_NAME: ${{ inputs.event }}
+          EVENT_ACTION: ${{ inputs.action }}
+          EVENT_REF: ${{ inputs.ref }}
+          EVENT_DELIVERY: ${{ inputs.delivery }}
+        run: python scripts/github_webhook_event_router.py
