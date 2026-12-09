@@ -1,4 +1,4 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 set -eu
 
 CLUSTER_NAME="${K3D_CLUSTER_NAME:-loja-roupas-local}"
