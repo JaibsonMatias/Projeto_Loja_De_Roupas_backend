@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -eu
 
-CLUSTER_NAME="\${K3D_CLUSTER_NAME:-loja-roupas-local}"
-IMAGE_NAME="\${LOJA_API_IMAGE:-loja-roupas-api:local}"
+CLUSTER_NAME="${K3D_CLUSTER_NAME:-loja-roupas-local}"
+IMAGE_NAME="${LOJA_API_IMAGE:-loja-roupas-api:local}"
 NAMESPACE="loja-roupas-local"
 
 if [ ! -t 0 ]; then
@@ -32,10 +32,10 @@ kubectl config use-context "k3d-$CLUSTER_NAME"
 
 printf "PostgreSQL user [loja_app]: "
 read -r DB_USERNAME
-DB_USERNAME="\${DB_USERNAME:-loja_app}"
+DB_USERNAME="${DB_USERNAME:-loja_app}"
 printf "Admin username [admin]: "
 read -r APP_ADMIN_USERNAME
-APP_ADMIN_USERNAME="\${APP_ADMIN_USERNAME:-admin}"
+APP_ADMIN_USERNAME="${APP_ADMIN_USERNAME:-admin}"
 printf "PostgreSQL password for this local cluster: "
 stty -echo
 read -r DB_PASSWORD
@@ -53,7 +53,7 @@ if [ -z "$DB_PASSWORD" ] || [ -z "$APP_ADMIN_PASSWORD_HASH" ]; then
 fi
 
 case "$APP_ADMIN_PASSWORD_HASH" in
-  \{bcrypt\}*) APP_ADMIN_PASSWORD_HASH="\${APP_ADMIN_PASSWORD_HASH#\{bcrypt\}}" ;;
+  \{bcrypt\}*) APP_ADMIN_PASSWORD_HASH="${APP_ADMIN_PASSWORD_HASH#\{bcrypt\}}" ;;
 esac
 case "$APP_ADMIN_PASSWORD_HASH" in
   '$2a$'*|'$2b$'*|'$2y$'*) ;;
@@ -62,7 +62,7 @@ case "$APP_ADMIN_PASSWORD_HASH" in
     exit 1
     ;;
 esac
-if [ "\${#APP_ADMIN_PASSWORD_HASH}" -ne 60 ]; then
+if [ "${#APP_ADMIN_PASSWORD_HASH}" -ne 60 ]; then
   echo "The BCrypt hash must contain exactly 60 characters." >&2
   exit 1
 fi
