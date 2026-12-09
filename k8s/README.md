@@ -6,7 +6,7 @@ Os arquivos em `k8s/base/` fornecem uma base para execução no Kubernetes. Eles
 
 1. Publique a imagem com digest OCI ou tag imutável vinculada ao SHA do commit. Substitua o marcador em `deployment.yaml` pela referência exata publicada; não use `:latest`.
 2. Ajuste `DB_URL` em `configmap.yaml` para o endpoint real do PostgreSQL.
-3. Configure `APP_ADMIN_PASSWORD_HASH` com um hash BCrypt aceito pela aplicação. Nunca use senha em texto puro. Gere um JWT aleatório com pelo menos 32 bytes; por exemplo, `openssl rand -base64 48` gera 48 bytes aleatórios antes da codificação.
+3. Configure `APP_ADMIN_PASSWORD_HASH` com um hash BCrypt bruto de 60 caracteres (`$2a$`, `$2b$` ou `$2y$`). Para gerar localmente com Docker, execute `docker run --rm -it httpd:2.4-alpine htpasswd -nBC 12 admin`, informe a senha nos prompts e copie somente o valor após `admin:`. O script k3d aceita o hash com ou sem `{bcrypt}` e normaliza o prefixo exigido pelo `DelegatingPasswordEncoder`. Nunca use senha em texto puro ou geradores online. Gere também um JWT aleatório com pelo menos 32 bytes; por exemplo, `openssl rand -base64 48` gera 48 bytes aleatórios antes da codificação.
 4. Crie o Secret sem colocar valores sensíveis na linha de comando ou no histórico do shell. Em um terminal Bash confiável, execute o bloco abaixo, informe os valores nos prompts e mantenha o arquivo temporário protegido:
 
 ```sh
@@ -19,6 +19,18 @@ read -r -p "DB_USERNAME: " DB_USERNAME
 read -r -s -p "DB_PASSWORD: " DB_PASSWORD; printf '\n'
 read -r -p "APP_ADMIN_USERNAME: " APP_ADMIN_USERNAME
 read -r -s -p "APP_ADMIN_PASSWORD_HASH (BCrypt): " APP_ADMIN_PASSWORD_HASH; printf '\n'
+case "$APP_ADMIN_PASSWORD_HASH" in
+  \{bcrypt\}*) APP_ADMIN_PASSWORD_HASH="${APP_ADMIN_PASSWORD_HASH#\{bcrypt\}}" ;;
+esac
+case "$APP_ADMIN_PASSWORD_HASH" in
+  '$2a$'*|'$2b$'*|'$2y$'*) ;;
+  *) echo "Expected a BCrypt hash beginning with \\$2a\\$, \\$2b\\$ or \\$2y\\$." >&2; exit 1 ;;
+esac
+if [ "${#APP_ADMIN_PASSWORD_HASH}" -ne 60 ]; then
+  echo "The BCrypt hash must contain exactly 60 characters." >&2
+  exit 1
+fi
+APP_ADMIN_PASSWORD_HASH="{bcrypt}$APP_ADMIN_PASSWORD_HASH"
 APP_JWT_SECRET="$(openssl rand -base64 48)"
 
 printf '%s\n' \

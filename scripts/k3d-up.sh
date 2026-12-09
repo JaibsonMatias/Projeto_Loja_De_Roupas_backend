@@ -41,7 +41,7 @@ stty -echo
 read -r DB_PASSWORD
 stty echo
 printf '\n'
-printf "BCrypt hash for the local admin password: "
+printf "Raw BCrypt hash for the local admin password (with or without {bcrypt} prefix): "
 stty -echo
 read -r APP_ADMIN_PASSWORD_HASH
 stty echo
@@ -51,6 +51,22 @@ if [ -z "$DB_PASSWORD" ] || [ -z "$APP_ADMIN_PASSWORD_HASH" ]; then
   echo "Database password and BCrypt hash are required." >&2
   exit 1
 fi
+
+case "$APP_ADMIN_PASSWORD_HASH" in
+  \{bcrypt\}*) APP_ADMIN_PASSWORD_HASH="${APP_ADMIN_PASSWORD_HASH#\{bcrypt\}}" ;;
+esac
+case "$APP_ADMIN_PASSWORD_HASH" in
+  '$2a$'*|'$2b$'*|'$2y$'*) ;;
+  *)
+    echo "Expected a BCrypt hash beginning with \$2a\$, \$2b\$ or \$2y\$." >&2
+    exit 1
+    ;;
+esac
+if [ "${#APP_ADMIN_PASSWORD_HASH}" -ne 60 ]; then
+  echo "The BCrypt hash must contain exactly 60 characters." >&2
+  exit 1
+fi
+APP_ADMIN_PASSWORD_HASH="{bcrypt}$APP_ADMIN_PASSWORD_HASH"
 
 APP_JWT_SECRET="$(openssl rand -base64 48 | tr -d '\n')"
 umask 077
