@@ -5,6 +5,18 @@ CLUSTER_NAME="${K3D_CLUSTER_NAME:-loja-roupas-local}"
 IMAGE_NAME="${LOJA_API_IMAGE:-loja-roupas-api:local}"
 NAMESPACE="loja-roupas-local"
 
+if [ ! -t 0 ]; then
+  echo "Run this script from an interactive terminal." >&2
+  exit 1
+fi
+
+secret_file=""
+restore_terminal() {
+  stty echo 2>/dev/null || true
+  if [ -n "$secret_file" ]; then rm -f "$secret_file"; fi
+}
+trap restore_terminal EXIT HUP INT TERM
+
 for command in k3d docker kubectl openssl; do
   if ! command -v "$command" >/dev/null 2>&1; then
     echo "Required command not found: $command" >&2
@@ -41,7 +53,6 @@ fi
 
 APP_JWT_SECRET="$(openssl rand -base64 48 | tr -d '\n')"
 secret_file="$(mktemp)"
-trap 'rm -f "$secret_file"' EXIT HUP INT TERM
 umask 077
 {
   printf '%s\n' "POSTGRES_DB=sistema_loja_roupas"
