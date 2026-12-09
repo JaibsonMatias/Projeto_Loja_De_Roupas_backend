@@ -6,7 +6,31 @@ Os arquivos em `k8s/base/` fornecem uma base para execução no Kubernetes. Eles
 
 1. Publique a imagem com digest OCI ou tag imutável vinculada ao SHA do commit. Substitua o marcador em `deployment.yaml` pela referência exata publicada; não use `:latest`.
 2. Ajuste `DB_URL` em `configmap.yaml` para o endpoint real do PostgreSQL.
-3. Configure `APP_ADMIN_PASSWORD_HASH` com um hash BCrypt aceito pela aplicação. Nunca use senha em texto puro. Gere um JWT aleatório com pelo menos 32 bytes; por exemplo, `openssl rand -base64 48` gera 48 bytes aleatórios antes da codificação.
+3. Configure `APP_ADMIN_PASSWORD_HASH` com um hash BCrypt de 60 caracteres (`$2a# Kubernetes
+
+Os arquivos em `k8s/base/` fornecem uma base para execução no Kubernetes. Eles não criam recursos nem publicam imagens por conta própria.
+
+## Antes de aplicar
+
+1. Publique a imagem com digest OCI ou tag imutável vinculada ao SHA do commit. Substitua o marcador em `deployment.yaml` pela referência exata publicada; não use `:latest`.
+2. Ajuste `DB_URL` em `configmap.yaml` para o endpoint real do PostgreSQL.
+3. , `$2b# Kubernetes
+
+Os arquivos em `k8s/base/` fornecem uma base para execução no Kubernetes. Eles não criam recursos nem publicam imagens por conta própria.
+
+## Antes de aplicar
+
+1. Publique a imagem com digest OCI ou tag imutável vinculada ao SHA do commit. Substitua o marcador em `deployment.yaml` pela referência exata publicada; não use `:latest`.
+2. Ajuste `DB_URL` em `configmap.yaml` para o endpoint real do PostgreSQL.
+3.  ou `$2y# Kubernetes
+
+Os arquivos em `k8s/base/` fornecem uma base para execução no Kubernetes. Eles não criam recursos nem publicam imagens por conta própria.
+
+## Antes de aplicar
+
+1. Publique a imagem com digest OCI ou tag imutável vinculada ao SHA do commit. Substitua o marcador em `deployment.yaml` pela referência exata publicada; não use `:latest`.
+2. Ajuste `DB_URL` em `configmap.yaml` para o endpoint real do PostgreSQL.
+3. ). O script aceita o hash com ou sem o prefixo `{bcrypt}` e normaliza o formato exigido pelo `DelegatingPasswordEncoder`. Nunca use senha em texto puro. Gere um JWT aleatório com pelo menos 32 bytes; por exemplo, `openssl rand -base64 48` gera 48 bytes aleatórios antes da codificação.
 4. Crie o Secret sem colocar valores sensíveis na linha de comando ou no histórico do shell. Em um terminal Bash confiável, execute o bloco abaixo, informe os valores nos prompts e mantenha o arquivo temporário protegido:
 
 ```sh
