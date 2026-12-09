@@ -15,7 +15,8 @@ restore_terminal() {
   stty echo 2>/dev/null || true
   if [ -n "$secret_file" ]; then rm -f "$secret_file"; fi
 }
-trap restore_terminal EXIT HUP INT TERM
+trap restore_terminal EXIT
+trap 'exit 1' HUP INT TERM
 
 for command in k3d docker kubectl openssl; do
   if ! command -v "$command" >/dev/null 2>&1; then
@@ -52,8 +53,8 @@ if [ -z "$DB_PASSWORD" ] || [ -z "$APP_ADMIN_PASSWORD_HASH" ]; then
 fi
 
 APP_JWT_SECRET="$(openssl rand -base64 48 | tr -d '\n')"
-secret_file="$(mktemp)"
 umask 077
+secret_file="$(mktemp)"
 {
   printf '%s\n' "POSTGRES_DB=sistema_loja_roupas"
   printf '%s\n' "POSTGRES_USER=$DB_USERNAME"
