@@ -1,0 +1,57 @@
+name: Deploy Cloudflare Worker
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/**"
+      - "wrangler.toml"
+      - ".github/workflows/deploy-cloudflare-worker.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-github-repository-monitor
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy and verify Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate deployment configuration
+        run: |
+          test -f wrangler.toml
+          test -f cloudflare/github-repository-monitor-worker.js
+          grep -q '^name = "github-repository-monitor"$' wrangler.toml
+          grep -q '^main = "cloudflare/github-repository-monitor-worker.js"$' wrangler.toml
+
+      - name: Deploy Cloudflare Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.toml
+
+      - name: Verify production endpoint
+        env:
+          WORKER_URL: https://github-repository-monitor.matiasjaibson.workers.dev/
+        run: |
+          for attempt in $(seq 1 12); do
+            body=$(curl --fail --silent --show-error --max-time 15 "$WORKER_URL" || true)
+            if [ "$body" = "GitHub Repository Monitor está ativo. Aguardando eventos do GitHub." ]; then
+              echo "Worker respondeu corretamente após o deploy."
+              exit 0
+            fi
+            echo "Aguardando propagação do Worker (tentativa $attempt/12)."
+            sleep 5
+          done
+          echo "O endpoint do Worker não retornou a resposta esperada." >&2
+          exit 1
