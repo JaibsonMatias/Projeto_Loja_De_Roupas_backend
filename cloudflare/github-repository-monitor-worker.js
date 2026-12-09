@@ -114,14 +114,35 @@ async function githubRequest(path, token, method = "GET", body) {
     body: body ? JSON.stringify(body) : undefined
   });
   const text = await response.text();
-  if (!response.ok) throw new Error("GitHub API " + method + " " + path + " returned " + response.status + ": " + text.slice(0, 500));
+  if (!response.ok) {
+    let detail = text.slice(0, 500);
+    try {
+      const parsed = JSON.parse(text);
+      detail = parsed.message || detail;
+    } catch {
+      // Keep the bounded response body for non-JSON GitHub errors.
+    }
+    const requestId = response.headers.get("X-GitHub-Request-Id") || "unavailable";
+    console.error("GitHub API request failed", {
+      method,
+      path,
+      status: response.status,
+      requestId,
+      detail
+    });
+    throw new Error("GitHub API " + method + " " + path + " returned " + response.status + ": " + detail);
+  }
   return text ? JSON.parse(text) : null;
 }
 
-async function createInstallationToken(env, repository) {
+async function createInstallationToken(env) {
   const jwt = await createAppJwt(env);
+
+  // The token is used to dispatch a workflow in CENTRAL_REPO. Resolve the
+  // installation from that same repository, not from the event's source repo.
+  // Otherwise events from repositories without this App installed fail with 403.
   const installation = await githubRequest(
-    "/repos/" + repository + "/installation",
+    "/repos/" + OWNER + "/" + CENTRAL_REPO + "/installation",
     jwt
   );
   const tokenData = await githubRequest(
@@ -213,7 +234,7 @@ export default {
     }
 
     try {
-      const installationToken = await createInstallationToken(env, repository);
+      const installationToken = await createInstallationToken(env);
       const inputs = {
         repository,
         event,
@@ -232,8 +253,19 @@ export default {
         { status: 202 }
       );
     } catch (error) {
+      const detail = String(error);
+      const isForbidden = /returned 403/.test(detail);
+      const safeMessage = isForbidden
+        ? "GitHub App installation or permissions are insufficient. Install the App on the central repository and grant Actions: write."
+        : "GitHub App authentication or workflow dispatch failed.";
+      console.error("Webhook routing failed", {
+        event,
+        repository,
+        delivery,
+        error: detail.slice(0, 700)
+      });
       return Response.json(
-        { message: "Webhook verified, but workflow dispatch failed", error: String(error).slice(0, 700), event, repository, delivery },
+        { message: safeMessage, status: isForbidden ? 403 : 502, event, repository, delivery },
         { status: 502 }
       );
     }
