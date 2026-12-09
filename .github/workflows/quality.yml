@@ -81,7 +81,7 @@ jobs:
         run: |
           kubectl kustomize k8s/base > /dev/null
           kubectl kustomize k8s/overlays/k3d-dev > /dev/null
-          sh -n scripts/k3d-up.sh
+          bash -n scripts/k3d-up.sh
 
       - name: Build backend Docker image
         run: docker build -t loja-roupas-api:ci .
