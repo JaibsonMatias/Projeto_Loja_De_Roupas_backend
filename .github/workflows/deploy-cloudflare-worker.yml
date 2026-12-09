@@ -20,11 +20,14 @@ concurrency:
 jobs:
   deploy:
     name: Deploy and verify Worker
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout
+      - name: Checkout production branch
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Validate deployment configuration
         run: |
