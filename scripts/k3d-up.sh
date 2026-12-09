@@ -41,7 +41,7 @@ stty -echo
 read -r DB_PASSWORD
 stty echo
 printf '\n'
-printf "BCrypt hash for the local admin password: "
+printf "Raw BCrypt hash for the local admin password (with or without {bcrypt} prefix): "
 stty -echo
 read -r APP_ADMIN_PASSWORD_HASH
 stty echo
@@ -51,6 +51,106 @@ if [ -z "$DB_PASSWORD" ] || [ -z "$APP_ADMIN_PASSWORD_HASH" ]; then
   echo "Database password and BCrypt hash are required." >&2
   exit 1
 fi
+
+case "$APP_ADMIN_PASSWORD_HASH" in
+  \\{bcrypt\\}*) APP_ADMIN_PASSWORD_HASH="${APP_ADMIN_PASSWORD_HASH#\\{bcrypt\\}}" ;;
+esac
+case "$APP_ADMIN_PASSWORD_HASH" in
+  '$2a"$(openssl rand -base64 48 | tr -d '\n')"
+umask 077
+secret_file="$(mktemp)"
+{
+  printf '%s\n' "POSTGRES_DB=sistema_loja_roupas"
+  printf '%s\n' "POSTGRES_USER=$DB_USERNAME"
+  printf '%s\n' "POSTGRES_PASSWORD=$DB_PASSWORD"
+  printf '%s\n' "DB_USERNAME=$DB_USERNAME"
+  printf '%s\n' "DB_PASSWORD=$DB_PASSWORD"
+  printf '%s\n' "APP_ADMIN_USERNAME=$APP_ADMIN_USERNAME"
+  printf '%s\n' "APP_ADMIN_PASSWORD_HASH=$APP_ADMIN_PASSWORD_HASH"
+  printf '%s\n' "APP_JWT_SECRET=$APP_JWT_SECRET"
+} > "$secret_file"
+
+kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+kubectl create secret generic loja-roupas-api-secrets \
+  --namespace "$NAMESPACE" \
+  --from-env-file="$secret_file" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+docker build -t "$IMAGE_NAME" .
+k3d image import "$IMAGE_NAME" --cluster "$CLUSTER_NAME"
+kubectl apply -k k8s/overlays/k3d-dev
+kubectl rollout status statefulset/postgres -n "$NAMESPACE" --timeout=240s
+kubectl rollout status deployment/loja-roupas-api -n "$NAMESPACE" --timeout=240s
+
+printf '\nAPI pronta. Em outro terminal execute:\n'
+printf 'kubectl port-forward -n %s svc/loja-roupas-api 8080:8080\n' "$NAMESPACE"
+*|'$2b"$(openssl rand -base64 48 | tr -d '\n')"
+umask 077
+secret_file="$(mktemp)"
+{
+  printf '%s\n' "POSTGRES_DB=sistema_loja_roupas"
+  printf '%s\n' "POSTGRES_USER=$DB_USERNAME"
+  printf '%s\n' "POSTGRES_PASSWORD=$DB_PASSWORD"
+  printf '%s\n' "DB_USERNAME=$DB_USERNAME"
+  printf '%s\n' "DB_PASSWORD=$DB_PASSWORD"
+  printf '%s\n' "APP_ADMIN_USERNAME=$APP_ADMIN_USERNAME"
+  printf '%s\n' "APP_ADMIN_PASSWORD_HASH=$APP_ADMIN_PASSWORD_HASH"
+  printf '%s\n' "APP_JWT_SECRET=$APP_JWT_SECRET"
+} > "$secret_file"
+
+kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+kubectl create secret generic loja-roupas-api-secrets \
+  --namespace "$NAMESPACE" \
+  --from-env-file="$secret_file" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+docker build -t "$IMAGE_NAME" .
+k3d image import "$IMAGE_NAME" --cluster "$CLUSTER_NAME"
+kubectl apply -k k8s/overlays/k3d-dev
+kubectl rollout status statefulset/postgres -n "$NAMESPACE" --timeout=240s
+kubectl rollout status deployment/loja-roupas-api -n "$NAMESPACE" --timeout=240s
+
+printf '\nAPI pronta. Em outro terminal execute:\n'
+printf 'kubectl port-forward -n %s svc/loja-roupas-api 8080:8080\n' "$NAMESPACE"
+*|'$2y"$(openssl rand -base64 48 | tr -d '\n')"
+umask 077
+secret_file="$(mktemp)"
+{
+  printf '%s\n' "POSTGRES_DB=sistema_loja_roupas"
+  printf '%s\n' "POSTGRES_USER=$DB_USERNAME"
+  printf '%s\n' "POSTGRES_PASSWORD=$DB_PASSWORD"
+  printf '%s\n' "DB_USERNAME=$DB_USERNAME"
+  printf '%s\n' "DB_PASSWORD=$DB_PASSWORD"
+  printf '%s\n' "APP_ADMIN_USERNAME=$APP_ADMIN_USERNAME"
+  printf '%s\n' "APP_ADMIN_PASSWORD_HASH=$APP_ADMIN_PASSWORD_HASH"
+  printf '%s\n' "APP_JWT_SECRET=$APP_JWT_SECRET"
+} > "$secret_file"
+
+kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+kubectl create secret generic loja-roupas-api-secrets \
+  --namespace "$NAMESPACE" \
+  --from-env-file="$secret_file" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+docker build -t "$IMAGE_NAME" .
+k3d image import "$IMAGE_NAME" --cluster "$CLUSTER_NAME"
+kubectl apply -k k8s/overlays/k3d-dev
+kubectl rollout status statefulset/postgres -n "$NAMESPACE" --timeout=240s
+kubectl rollout status deployment/loja-roupas-api -n "$NAMESPACE" --timeout=240s
+
+printf '\nAPI pronta. Em outro terminal execute:\n'
+printf 'kubectl port-forward -n %s svc/loja-roupas-api 8080:8080\n' "$NAMESPACE"
+*) ;;
+  *)
+    echo "Expected a BCrypt hash beginning with \\$2a\\$, \\$2b\\$ or \\$2y\\$." >&2
+    exit 1
+    ;;
+esac
+if [ "${#APP_ADMIN_PASSWORD_HASH}" -ne 60 ]; then
+  echo "The BCrypt hash must contain exactly 60 characters." >&2
+  exit 1
+fi
+APP_ADMIN_PASSWORD_HASH="{bcrypt}$APP_ADMIN_PASSWORD_HASH"
 
 APP_JWT_SECRET="$(openssl rand -base64 48 | tr -d '\n')"
 umask 077
