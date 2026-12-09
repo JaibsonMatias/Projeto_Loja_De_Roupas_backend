@@ -50,7 +50,7 @@ kubectl apply -k k8s/base
 kubectl rollout status deployment/loja-roupas-api
 ```
 
-O Deployment usa probes TCP na porta 8080. Ajuste requests/limits e réplicas conforme carga e recursos do cluster. Configure NetworkPolicy, TLS/Ingress, backup do banco, armazenamento persistente de uploads e política de atualização antes de produção.
+O Deployment usa probes HTTP do Spring Boot Actuator: `GET /actuator/health/readiness` verifica o estado de prontidão e a conexão com PostgreSQL; `GET /actuator/health/liveness` verifica apenas a saúde do processo para evitar reinicializações em cascata durante falhas temporárias do banco. Somente os endpoints de saúde são públicos e os detalhes internos permanecem ocultos; métricas continuam protegidas por autenticação. Ajuste requests/limits e réplicas conforme carga e recursos do cluster. Configure NetworkPolicy, TLS/Ingress, backup do banco, armazenamento persistente de uploads e política de atualização antes de produção.
 
 A compatibilidade com OpenShift ainda precisa ser validada no cluster de destino, especialmente UID arbitrário, SCC e permissões do volume. A renderização Kustomize no CI não substitui essa validação.
 
