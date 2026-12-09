@@ -58,10 +58,10 @@ A compatibilidade com OpenShift ainda precisa ser validada no cluster de destino
 
 O overlay `k8s/overlays/k3d-dev` cria um ambiente local integrado com PostgreSQL 16, API Spring Boot, PVCs, probes, recursos limitados e NetworkPolicy para restringir o acesso ao banco. Ele reutiliza o cluster `loja-roupas-local`, permitindo que o dashboard seja instalado no mesmo cluster a partir do repositório frontend.
 
-Requisitos: Docker, k3d, kubectl e OpenSSL. Execute no terminal interativo, na raiz do repositório:
+Requisitos: Docker Desktop com containers Linux, WSL2 ou Git Bash, Bash, k3d, kubectl e OpenSSL. Execute no terminal interativo, na raiz do repositório:
 
 ```sh
-sh scripts/k3d-up.sh
+bash scripts/k3d-up.sh
 ```
 
 O script solicita uma senha local do PostgreSQL e um hash BCrypt para a conta administrativa, gera um segredo JWT aleatório e cria o Secret diretamente no cluster. Os valores não são gravados no repositório nem exibidos no histórico de comandos. Use credenciais descartáveis e não reutilize senhas de produção.
