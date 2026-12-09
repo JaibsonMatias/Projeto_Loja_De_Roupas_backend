@@ -87,3 +87,17 @@ kubectl port-forward -n loja-roupas-local svc/loja-roupas-api 8080:8080
 O serviço fica disponível em `http://localhost:8080`. Aponte o dashboard local para essa URL e mantenha o acesso ao dashboard em `http://localhost:3000`.
 
 Este overlay é exclusivamente para desenvolvimento local. Não configura Ingress público, TLS de produção, backup externo ou banco gerenciado. A senha e o JWT locais devem ser recriados para cada ambiente; não copie o Secret para produção.
+
+## Cluster local compartilhado com DeskFlow
+
+O cluster k3d padrão `loja-roupas-local` também pode hospedar o DeskFlow. O backend e o dashboard da loja ficam no namespace `loja-roupas-local`; o DeskFlow permanece isolado no namespace `deskflow-local`. Use portas locais distintas: API em 8080, dashboard em 3000 e DeskFlow em 3001.
+
+Para remover somente os componentes da loja, sabendo que isso apaga o PostgreSQL, os uploads e os dados do namespace:
+
+```sh
+kubectl delete namespace loja-roupas-local
+```
+
+Para remover somente o DeskFlow, sem afetar a loja, use `kubectl delete namespace deskflow-local` no contexto do cluster compartilhado.
+
+**Atenção:** `k3d cluster delete loja-roupas-local` remove os dois namespaces e todos os volumes locais dos projetos. Use somente quando desejar descartar o ambiente completo e seus dados.
