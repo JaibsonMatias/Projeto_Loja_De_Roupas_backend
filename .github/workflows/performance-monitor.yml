@@ -77,7 +77,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: backend-performance-${{ github.run_id }}
+          name: backend-performance-${{ github.run_id }}-${{ github.run_attempt }}
           path: performance-report/
           if-no-files-found: ignore
           retention-days: 30
