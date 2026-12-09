@@ -1,0 +1,83 @@
+name: Performance monitor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-performance:
+    name: Backend build and package budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Measure Maven verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          start=$SECONDS
+          mvn -B -ntp verify
+          duration=$((SECONDS - start))
+          mkdir -p performance-report
+          printf '{\n  "verify_duration_seconds": %s,\n  "commit": "%s",\n  "java": "%s"\n}\n' "$duration" "$GITHUB_SHA" "$(java -version 2>&1 | head -n 1)" > performance-report/metrics.json
+          echo "Verificação Maven concluída em ${duration}s." >> "$GITHUB_STEP_SUMMARY"
+          if (( duration > 1200 )); then
+            echo "A verificação Maven excedeu o limite de 1200 segundos." >&2
+            exit 1
+          fi
+
+      - name: Check test evidence and package size
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p performance-report
+          test_reports=$(find target/surefire-reports -maxdepth 1 -name 'TEST-*.xml' -type f 2>/dev/null | wc -l)
+          jar_file=$(find target -maxdepth 1 -type f -name '*.jar' ! -name '*.original' | head -n 1)
+          test -n "$jar_file"
+          jar_bytes=$(stat -c '%s' "$jar_file")
+          {
+            echo "## Orçamento de performance do backend"
+            echo
+            echo "- Relatórios de testes encontrados: $test_reports"
+            echo "- Artefato: $(basename "$jar_file")"
+            echo "- Tamanho do JAR: $((jar_bytes / 1024 / 1024)) MiB"
+            echo "- Limite do JAR: 100 MiB"
+          } >> "$GITHUB_STEP_SUMMARY"
+          printf '{\n  "test_report_files": %s,\n  "jar_bytes": %s\n}\n' "$test_reports" "$jar_bytes" > performance-report/package-budgets.json
+          if (( test_reports == 0 )); then
+            echo "Nenhum relatório de testes Maven foi encontrado." >&2
+            exit 1
+          fi
+          if (( jar_bytes > 104857600 )); then
+            echo "O JAR excedeu o limite de 100 MiB." >&2
+            exit 1
+          fi
+
+      - name: Upload performance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-performance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: performance-report/
+          if-no-files-found: ignore
+          retention-days: 30
