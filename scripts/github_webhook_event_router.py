@@ -16,7 +16,7 @@ from typing import Any
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
 OWNER = os.environ.get("GITHUB_OWNER", "JaibsonMatias")
 TOKEN = os.environ.get("GH_MONITOR_TOKEN", "")
-ELIGIBLE = re.compile(r"(quality|ci|test|security|agent|orchestrat|build|devops|audit)", re.I)
+ELIGIBLE = re.compile(r"(quality|ci|test|security|agent|orchestrat|build|devops|audit|performance)", re.I)
 SKIP_PATHS = {".github/workflows/github-webhook-event.yml"}
 BOOTSTRAP_PATH = ".github/workflows/repository-audit.yml"
 BOOTSTRAP_WORKFLOW = """name: Repository audit
