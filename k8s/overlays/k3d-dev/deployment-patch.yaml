@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loja-roupas-api
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+        - name: api
+          image: loja-roupas-api:local
+          imagePullPolicy: Never
+          env:
+            - name: JPA_DDL_AUTO
+              value: update
+            - name: JPA_SHOW_SQL
+              value: "false"
+            - name: CORS_ALLOWED_ORIGINS
+              value: http://localhost:3000

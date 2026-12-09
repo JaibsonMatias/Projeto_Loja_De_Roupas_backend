@@ -53,3 +53,25 @@ kubectl rollout status deployment/loja-roupas-api
 O Deployment usa probes TCP na porta 8080. Ajuste requests/limits e réplicas conforme carga e recursos do cluster. Configure NetworkPolicy, TLS/Ingress, backup do banco, armazenamento persistente de uploads e política de atualização antes de produção.
 
 A compatibilidade com OpenShift ainda precisa ser validada no cluster de destino, especialmente UID arbitrário, SCC e permissões do volume. A renderização Kustomize no CI não substitui essa validação.
+
+## Ambiente local k3d
+
+O overlay `k8s/overlays/k3d-dev` cria um ambiente local integrado com PostgreSQL 16, API Spring Boot, PVCs, probes, recursos limitados e NetworkPolicy para restringir o acesso ao banco. Ele reutiliza o cluster `loja-roupas-local`, permitindo que o dashboard seja instalado no mesmo cluster a partir do repositório frontend.
+
+Requisitos: Docker, k3d, kubectl e OpenSSL. Execute no terminal interativo, na raiz do repositório:
+
+```sh
+sh scripts/k3d-up.sh
+```
+
+O script solicita uma senha local do PostgreSQL e um hash BCrypt para a conta administrativa, gera um segredo JWT aleatório e cria o Secret diretamente no cluster. Os valores não são gravados no repositório nem exibidos no histórico de comandos. Use credenciais descartáveis e não reutilize senhas de produção.
+
+Para acessar a API:
+
+```sh
+kubectl port-forward -n loja-roupas-local svc/loja-roupas-api 8080:8080
+```
+
+O serviço fica disponível em `http://localhost:8080`. Aponte o dashboard local para essa URL e mantenha o acesso ao dashboard em `http://localhost:3000`.
+
+Este overlay é exclusivamente para desenvolvimento local. Não configura Ingress público, TLS de produção, backup externo ou banco gerenciado. A senha e o JWT locais devem ser recriados para cada ambiente; não copie o Secret para produção.
