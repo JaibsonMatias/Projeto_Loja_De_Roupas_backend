@@ -33,6 +33,8 @@ spec:
           volumeMounts:
             - name: uploads
               mountPath: /app/uploads
+            - name: tmp
+              mountPath: /tmp
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: prod
@@ -91,10 +93,13 @@ spec:
               memory: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
       volumes:
         - name: uploads
           persistentVolumeClaim:
             claimName: loja-roupas-api-uploads
+        - name: tmp
+          emptyDir:
+            sizeLimit: 128Mi

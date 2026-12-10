@@ -85,3 +85,20 @@ jobs:
 
       - name: Build backend Docker image
         run: docker build -t loja-roupas-api:ci .
+
+      - name: Smoke test read-only container filesystem
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=128m,mode=1777 \
+            --tmpfs /app/uploads:rw,noexec,nosuid,size=64m,uid=10001,gid=10001,mode=0750 \
+            --entrypoint sh loja-roupas-api:ci -ec '
+              touch /tmp/read-only-smoke
+              touch /app/uploads/read-only-smoke
+              if touch /app/read-only-smoke; then
+                echo "Unexpected write access to the container root filesystem." >&2
+                exit 1
+              fi
+              echo "Read-only root filesystem and writable data mounts verified."
+            '
