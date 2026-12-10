@@ -15,6 +15,20 @@ API REST para gerenciamento de produtos, categorias, marcas, clientes, fornecedo
 - Apache POI para exportações Excel;
 - Maven.
 
+## Arquitetura
+
+A API centraliza autenticação, validação e regras de negócio. O Spring Data JPA acessa o PostgreSQL; o Flyway versiona a estrutura do banco. O dashboard Next.js consome os endpoints REST com JWT.
+
+```mermaid
+flowchart LR
+    FE[Dashboard Next.js] -->|REST + Bearer JWT| API[Spring Boot API]
+    API --> AUTH[Spring Security / JWT]
+    API --> SVC[Serviços e validações]
+    SVC --> JPA[Spring Data JPA]
+    JPA --> DB[(PostgreSQL)]
+    MIG[Flyway migrations] --> DB
+```
+
 ## Funcionalidades da API
 
 - CRUD de categorias, marcas, clientes, fornecedores e produtos;
