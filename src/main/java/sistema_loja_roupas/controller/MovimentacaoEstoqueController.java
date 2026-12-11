@@ -118,7 +118,7 @@ public class MovimentacaoEstoqueController {
                 dataFim,
                 tipo,
                 produtoId,
-                pageable
+                pageableSeguro(pageable)
         );
     }
 
