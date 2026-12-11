@@ -5,6 +5,7 @@ API REST para gerenciamento de produtos, categorias, marcas, clientes, fornecedo
 > Projeto em evolução. A aplicação usa PostgreSQL e requer as variáveis de ambiente descritas abaixo.
 
 [![Qualidade](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend/actions/workflows/quality.yml/badge.svg)](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend/actions/workflows/quality.yml)
+[![CodeQL](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend/actions/workflows/codeql.yml/badge.svg)](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend/actions/workflows/codeql.yml) [![Performance](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend/actions/workflows/performance-monitor.yml/badge.svg)](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend/actions/workflows/performance-monitor.yml)
 
 ## Tecnologias
 
