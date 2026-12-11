@@ -11,6 +11,7 @@ import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Page;
@@ -85,7 +86,7 @@ public class MovimentacaoEstoqueController {
                     direction = Sort.Direction.DESC
             ) Pageable pageable) {
 
-        return movimentacaoService.listarPaginado(pageable);
+        return movimentacaoService.listarPaginado(pageableSeguro(pageable));
     }
 
     @GetMapping("/filtros/paginado")
@@ -279,4 +280,18 @@ public class MovimentacaoEstoqueController {
     }
 
 
+
+    private Pageable pageableSeguro(Pageable pageable) {
+        int pagina = Math.max(0, pageable.getPageNumber());
+        int tamanho = Math.min(Math.max(1, pageable.getPageSize()), 100);
+        Sort ordenacao = pageable.getSort().isSorted()
+                ? pageable.getSort()
+                : Sort.by(Sort.Direction.DESC, "dataMovimentacao");
+
+        if (ordenacao.getOrderFor("id") == null) {
+            ordenacao = ordenacao.and(Sort.by(Sort.Direction.DESC, "id"));
+        }
+
+        return PageRequest.of(pagina, tamanho, ordenacao);
+    }
 }
